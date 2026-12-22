@@ -1,3 +1,4 @@
+import { JAM_TILE } from "@wegzoll/game";
 import { MathUtils, PerspectiveCamera, Spherical, Vector3 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { HALF_BOARD, sideRotation } from "./layout.ts";
@@ -49,6 +50,13 @@ export const followShot = (position: Vector3): Shot => {
     distance: 8.4,
   };
 };
+
+export const flightShot = (position: Vector3): Shot => ({
+  focus: position.clone().multiplyScalar(0.8),
+  azimuth: sideRotation(JAM_TILE) + 0.22,
+  polar: 0.95,
+  distance: 13,
+});
 
 export const tileShot = (position: Vector3, tile: number): Shot => ({
   focus: position.clone().multiplyScalar(0.9).setY(0.45),

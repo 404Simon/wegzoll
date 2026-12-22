@@ -24,6 +24,7 @@ interface Particle {
   readonly velocity: Vector3;
   readonly spin: Vector3;
   life: number;
+  size: number;
   readonly lifetime: number;
 }
 
@@ -32,6 +33,7 @@ const dormant = (): Particle => ({
   velocity: new Vector3(),
   spin: new Vector3(),
   life: 0,
+  size: 1,
   lifetime: 1,
 });
 
@@ -93,7 +95,15 @@ export class Effects {
     }
   }
 
-  burst(at: Vector3, colors: ReadonlyArray<string>, count = 90, power = 1): void {
+  burst(
+    at: Vector3,
+    colors: ReadonlyArray<string>,
+    {
+      count,
+      power,
+      size = 1,
+    }: { readonly count: number; readonly power: number; readonly size?: number },
+  ): void {
     for (let index = 0; index < count; index += 1) {
       const flake = this.#flakes[this.#nextFlake];
       if (!flake) continue;
@@ -101,6 +111,7 @@ export class Effects {
       flake.velocity.set(spread(1.5), 2.4 + Math.random() * 1.9, spread(1.5)).multiplyScalar(power);
       flake.spin.set(spread(9), spread(9), spread(9));
       flake.life = 2.6;
+      flake.size = size;
       const color = colors[index % colors.length] ?? "#ffffff";
       this.#confetti.setColorAt(this.#nextFlake, new Color(color));
       this.#nextFlake = (this.#nextFlake + 1) % CONFETTI;
@@ -113,7 +124,7 @@ export class Effects {
     if (!puff) return;
     puff.position.copy(at).add(new Vector3(spread(0.03), 0, spread(0.03)));
     puff.velocity.set(spread(0.12), 0.24 + Math.random() * 0.16, spread(0.12));
-    puff.spin.set(size, 0, 0);
+    puff.size = size;
     puff.life = 0.7;
     this.#nextPuff = (this.#nextPuff + 1) % PUFFS;
   }
@@ -154,7 +165,7 @@ export class Effects {
       }
       const angle = flake.life * flake.spin.length();
       rotation.setFromAxisAngle(axis.copy(flake.spin).normalize(), angle);
-      scale.setScalar(flake.life > 0 ? Math.min(1, flake.life * 2) : 0);
+      scale.setScalar(flake.life > 0 ? Math.min(1, flake.life * 2) * flake.size : 0);
       this.#confetti.setMatrixAt(index, matrix.compose(flake.position, rotation, scale));
     }
     for (const [index, puff] of this.#smoke.entries()) {
@@ -163,7 +174,7 @@ export class Effects {
         puff.position.addScaledVector(puff.velocity, seconds);
       }
       const age = 1 - puff.life / 0.7;
-      scale.setScalar(puff.life > 0 ? puff.spin.x * 0.055 * Math.sin(age * Math.PI) : 0);
+      scale.setScalar(puff.life > 0 ? puff.size * 0.055 * Math.sin(age * Math.PI) : 0);
       this.#puffs.setMatrixAt(index, matrix.compose(puff.position, rotation.identity(), scale));
     }
     this.#confetti.instanceMatrix.needsUpdate = true;

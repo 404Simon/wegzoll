@@ -32,7 +32,7 @@ import { GROUND, PLAZA_RADIUS } from "./terrain.ts";
 const FACE_DEPTH = TILE_DEPTH - ROAD_WIDTH;
 const PLINTH_EDGE = 0.32;
 const LAMPS = 28;
-const POOL_RADIUS = 1.15;
+const POOL_RADIUS = 0.88;
 
 const roundedSquare = (half: number, radius: number): Shape => {
   const outline = new Shape();
@@ -182,7 +182,7 @@ const buildCurbs = (): Group => {
 
 const buildLightPools = (): Mesh => {
   const pools = Array.from({ length: LAMPS }, (_, lamp) => {
-    const { position } = roadAt(((lamp + 0.5) / LAMPS) * LAP, 0.05);
+    const { position } = roadAt(((lamp + 0.5) / LAMPS) * LAP, -0.1);
     const pool = new CircleGeometry(POOL_RADIUS, 28).rotateX(-Math.PI / 2);
     fadeOut(pool, (x, z) => 1 - Math.hypot(x, z) / POOL_RADIUS);
     return pool.translate(position.x, ROAD_TOP + 0.008, position.z);

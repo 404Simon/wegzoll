@@ -25,6 +25,7 @@ import { Atmosphere } from "./atmosphere.ts";
 import { buildBoard, PLAZA_TOP } from "./board.ts";
 import {
   CameraRig,
+  flightShot,
   followShot,
   type Insets,
   overviewShot,
@@ -198,7 +199,6 @@ export class World {
         this.#traffic.drive(event.player, event.from, event.steps, duration);
         return;
       case "Towed":
-        this.#rig.aim(overviewShot(10));
         this.#traffic.tow(event.player, duration);
         return;
       case "Swapped":
@@ -305,7 +305,8 @@ export class World {
     this.#properties.advance(elapsed);
     this.#atmosphere.advance(seconds, elapsed, this.#rig.camera.position);
     for (const part of this.#parts) part.model.rotation.z += part.speed * seconds;
-    const { driving } = this.#traffic;
+    const { driving, flying } = this.#traffic;
+    if (flying) this.#rig.aim(flightShot(this.#traffic.positionOf(flying)));
     if (driving) this.#rig.aim(followShot(this.#traffic.positionOf(driving)));
     this.#rig.advance(seconds);
     this.#renderer.render(this.#scene, this.#rig.camera);
@@ -371,7 +372,10 @@ export class World {
     const player = game.players.find((candidate) => candidate.id === id);
     const color = player ? VEHICLE_COLORS[player.vehicle] : "#ffffff";
     this.#rig.aim(tileShot(center, tile));
-    this.#effects.burst(center.clone().setY(0.5), [color, "#ffffff", "#f7c600"], 60, 0.7);
+    this.#effects.burst(center.clone().setY(0.5), [color, "#ffffff", "#f7c600"], {
+      count: 60,
+      power: 0.7,
+    });
   }
 
   #finale(): void {
@@ -381,7 +385,7 @@ export class World {
       const at = new Vector3(Math.cos(angle) * 4, 1, Math.sin(angle) * 4);
       this.#timeline.add(1, () => undefined, {
         delay: volley * 420,
-        done: () => this.#effects.burst(at, CONFETTI_COLORS, 90, 1.6),
+        done: () => this.#effects.burst(at, CONFETTI_COLORS, { count: 65, power: 1.7, size: 3.2 }),
       });
     }
   }

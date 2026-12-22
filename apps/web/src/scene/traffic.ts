@@ -74,6 +74,7 @@ export class Traffic {
   );
   readonly #helicopter = buildHelicopter();
   #driving: PlayerId | undefined;
+  #flying: PlayerId | undefined;
   #active: PlayerId | undefined;
 
   constructor(
@@ -93,6 +94,10 @@ export class Traffic {
 
   get driving(): PlayerId | undefined {
     return this.#driving;
+  }
+
+  get flying(): PlayerId | undefined {
+    return this.#flying;
   }
 
   sync(game: Game): void {
@@ -156,6 +161,7 @@ export class Traffic {
     const { root: helicopter } = this.#helicopter;
     const lift = 2.7;
     car.isBusy = true;
+    this.#flying = id;
     helicopter.visible = true;
     this.timeline.add(
       duration * 0.95,
@@ -175,6 +181,7 @@ export class Traffic {
       {
         ease: (t) => t,
         done: () => {
+          this.#flying = undefined;
           helicopter.visible = false;
           root.rotation.z = 0;
           car.isBusy = false;

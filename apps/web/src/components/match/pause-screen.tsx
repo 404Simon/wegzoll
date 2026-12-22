@@ -3,6 +3,7 @@ import { useText } from "~/i18n/index.ts";
 import { command, useView } from "~/match/store.ts";
 import { Button } from "../ui/button.tsx";
 import { VehiclePortrait } from "../vehicle.tsx";
+import { LeaveButton } from "./leave-button.tsx";
 
 export const PauseScreen = () => {
   const { me, seats } = useView();
@@ -22,9 +23,12 @@ export const PauseScreen = () => {
             {text.game.resume}
           </Button>
         )}
-        <Link to="/" className="font-bold underline underline-offset-4">
-          {text.game.backHome}
-        </Link>
+        <div className="flex flex-wrap items-center justify-center gap-x-6">
+          <Link to="/" className="font-bold underline underline-offset-4">
+            {text.game.backHome}
+          </Link>
+          {me && <LeaveButton />}
+        </div>
       </div>
     </div>
   );

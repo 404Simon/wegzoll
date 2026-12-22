@@ -188,7 +188,7 @@ layer(TestServer, { excludeTestServices: true })("matches", (it) => {
       Effect.gen(function* () {
         const client = yield* connect("");
         const code = MatchCode.make("ZZZZ2222");
-        const refusal = yield* Effect.flip(client.PreviewMatch({ code }));
+        const refusal = yield* Effect.flip(Stream.runDrain(client.WatchMatch({ code })));
         assert.strictEqual(refusal._tag === "MatchError" ? refusal.code : null, "match-not-found");
       }),
     );

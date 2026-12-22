@@ -297,7 +297,14 @@ const OverStep = ({ phase }: { readonly phase: PhaseOf<"Over"> }) => {
             >
               <span className="w-6 pt-0.5 text-xl font-extrabold">{index + 1}</span>
               <VehiclePortrait vehicle={player.vehicle} className="size-11" />
-              <span className="grow truncate">{player.name}</span>
+              <span className="min-w-0 grow truncate">
+                {player.name}
+                {player.breakdowns > 0 && isExpress(game) && (
+                  <span className="block text-xs font-medium">
+                    {text.over.breakdowns(player.breakdowns)}
+                  </span>
+                )}
+              </span>
               <Money amount={worth} />
             </li>
           );

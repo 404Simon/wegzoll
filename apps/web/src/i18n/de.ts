@@ -31,7 +31,6 @@ export const de: Dictionary = {
     joinByCode: "Mit Code beitreten",
     join: "Beitreten",
     create: "Partie erstellen",
-    open: "Öffnen",
     leave: "Partie verlassen",
     round: (round) => `Runde ${round}`,
     status: { lobby: "In der Lobby", running: "Läuft", paused: "Gespeichert", finished: "Beendet" },
@@ -60,7 +59,6 @@ export const de: Dictionary = {
     doubleStart: "Doppeltes Gehalt bei Halt auf Start",
   },
   lobby: {
-    title: "Lobby",
     invite: "Mitspieler einladen",
     inviteText: "Zum Beitreten scannen oder den Link teilen.",
     copy: "Link kopieren",
@@ -73,7 +71,6 @@ export const de: Dictionary = {
     waiting: "Warten, bis die Partie gestartet wird",
     needPlayers: "Mindestens zwei müssen mitfahren",
     chooseVehicle: "Wähl dein Fahrzeug",
-    taken: "Vergeben",
     host: "Leitung",
     you: "Du",
     bot: "Bot",
@@ -92,7 +89,6 @@ export const de: Dictionary = {
     text: "Scann das mit deinem Handy. Es meldet dich dort an und wird zu deinem privaten Controller.",
     expires: "Der Code gilt einmal und läuft nach 10 Minuten ab.",
     pairing: "Dein Handy wird verbunden",
-    button: "Handy",
   },
   game: {
     round: (round) => `Runde ${round}`,
@@ -108,7 +104,6 @@ export const de: Dictionary = {
     pausedText: "Nichts geht verloren. Fahrt jetzt weiter oder an einem anderen Tag.",
     resume: "Weiterfahren",
     backHome: "Zur Startseite",
-    watching: "Du schaust zu",
     sharedScreen: "Gemeinsamer Bildschirm",
     sharedScreenHint: "Blendet deine geheimen Karten auf diesem Bildschirm aus",
     sound: "Ton",
@@ -116,14 +111,12 @@ export const de: Dictionary = {
     log: "Verkehrsmeldungen",
     lost: "Verbindung verloren. Neuer Versuch läuft",
     missing: "Diese Partie gibt es nicht oder sie wurde geschlossen.",
-    autopilot: "Autopilot",
     takeWheel: "Selbst fahren",
     autopilotOn: "Ein Bot fährt für dich",
     letBotDrive: (name) => `Einen Bot für ${name} fahren lassen`,
     cash: "Bargeld",
     worth: "Vermögen",
     pot: "Rastplatz-Topf",
-    timeLeft: "Restzeit",
     tollFactor: (factor) => `Zoll ×${factor.toLocaleString("de")}`,
   },
   tabs: { drive: "Fahren", places: "Orte", trade: "Handel", players: "Spieler", board: "Brett" },
@@ -205,11 +198,9 @@ export const de: Dictionary = {
     nothing: "Nichts",
     noPlaces: "Keine Orte zum Handeln",
     fee: (amount) => `Orte mit Hypothek zu übernehmen kostet ${amount} Zinsen`,
-    closed: "Handeln geht gerade nicht",
   },
   tricks: {
     title: "Tricks",
-    play: "Ausspielen",
     none: "Keine Tricks. Du ziehst einen bei jedem Pasch und wenn du über Start fährst.",
     hint: "Ein Trick pro Zug, vor dem Würfeln.",
     chooseTile: "Wähl einen Ort",
@@ -241,7 +232,6 @@ export const de: Dictionary = {
   over: {
     title: (name) => `${name} gehört die Straße`,
     youWon: "Dir gehört die Straße",
-    standings: "Endstand",
     breakdowns: (count) => (count === 1 ? "1 Panne" : `${count} Pannen`),
   },
   headlines: {
@@ -452,5 +442,4 @@ export const de: Dictionary = {
   noScene:
     "Dieser Browser kann das 3D-Brett nicht zeigen. Mit den Knöpfen kannst du trotzdem spielen.",
   close: "Schließen",
-  cancel: "Abbrechen",
 };

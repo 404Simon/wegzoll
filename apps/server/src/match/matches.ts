@@ -64,9 +64,6 @@ const make = Effect.gen(function* () {
     return found.map((match) => summaryOf(match, user.id));
   });
 
-  const preview = (code: MatchCode, viewer: UserId | null) =>
-    withRoom(code, (room) => Effect.map(room.read, (match) => summaryOf(match, viewer)));
-
   const joinMatch = Effect.fn("Matches.join")(function* (code: MatchCode, user: User) {
     const actor = yield* actorFor(user);
     yield* withRoom(code, (room) => room.update((match) => join(match, actor)));
@@ -88,7 +85,7 @@ const make = Effect.gen(function* () {
   const watch = (code: MatchCode, viewer: UserId | null) =>
     Stream.unwrap(Effect.map(RcMap.get(rooms, code), (room) => room.watch(viewer)));
 
-  return { create, list, preview, join: joinMatch, leave: leaveMatch, command, watch };
+  return { create, list, join: joinMatch, leave: leaveMatch, command, watch };
 });
 
 export class Matches extends Context.Service<Matches, Effect.Success<typeof make>>()(

@@ -11,11 +11,6 @@ export const WegzollRpcs = RpcGroup.make(
     success: MatchCode,
     error: MatchError,
   }),
-  Rpc.make("PreviewMatch", {
-    payload: { code: MatchCode },
-    success: MatchSummary,
-    error: MatchError,
-  }),
   Rpc.make("JoinMatch", { payload: { code: MatchCode }, error: MatchError }),
   Rpc.make("LeaveMatch", { payload: { code: MatchCode }, error: MatchError }),
   Rpc.make("SendCommand", {

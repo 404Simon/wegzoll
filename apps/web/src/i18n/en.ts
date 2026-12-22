@@ -65,7 +65,6 @@ export const en = {
     joinByCode: "Join with a code",
     join: "Join",
     create: "Create match",
-    open: "Open",
     leave: "Leave match",
     round: (round: number) => `Round ${round}`,
     status: { lobby: "In the lobby", running: "Running", paused: "Saved", finished: "Finished" },
@@ -94,7 +93,6 @@ export const en = {
     doubleStart: "Double salary for landing on Start",
   },
   lobby: {
-    title: "Lobby",
     invite: "Invite players",
     inviteText: "Scan to join, or share the link.",
     copy: "Copy link",
@@ -107,7 +105,6 @@ export const en = {
     waiting: "Waiting for the host to start",
     needPlayers: "You need at least two drivers",
     chooseVehicle: "Choose your vehicle",
-    taken: "Taken",
     host: "Host",
     you: "You",
     bot: "Bot",
@@ -126,7 +123,6 @@ export const en = {
     text: "Scan this with your phone. It signs you in there and becomes your private controller.",
     expires: "The code works once and expires after 10 minutes.",
     pairing: "Connecting your phone",
-    button: "Phone",
   },
   game: {
     round: (round: number) => `Round ${round}`,
@@ -142,7 +138,6 @@ export const en = {
     pausedText: "Nothing is lost. Carry on now or on another day.",
     resume: "Carry on",
     backHome: "Back to start",
-    watching: "You are watching",
     sharedScreen: "Shared screen",
     sharedScreenHint: "Hides your private cards on this screen",
     sound: "Sound",
@@ -150,14 +145,12 @@ export const en = {
     log: "Traffic news",
     lost: "Connection lost. Trying again",
     missing: "This match doesn't exist or was closed.",
-    autopilot: "Autopilot",
     takeWheel: "Take the wheel",
     autopilotOn: "A bot is driving for you",
     letBotDrive: (name: string) => `Let a bot drive for ${name}`,
     cash: "Cash",
     worth: "Net worth",
     pot: "Rest stop pot",
-    timeLeft: "Time left",
     tollFactor: (factor: number) => `Tolls ×${factor}`,
   },
   tabs: { drive: "Drive", places: "Places", trade: "Trade", players: "Players", board: "Board" },
@@ -241,11 +234,9 @@ export const en = {
     nothing: "Nothing",
     noPlaces: "No places to trade",
     fee: (amount: string) => `Taking on mortgaged places costs ${amount} in interest`,
-    closed: "Trading is closed right now",
   },
   tricks: {
     title: "Tricks",
-    play: "Play",
     none: "No tricks. You draw one for doubles and for passing Start.",
     hint: "One trick per turn, before you roll.",
     chooseTile: "Choose a place",
@@ -258,7 +249,6 @@ export const en = {
   over: {
     title: (name: string) => `${name} wins the road`,
     youWon: "You own the road",
-    standings: "Final standings",
     breakdowns: (count: number) => (count === 1 ? "1 breakdown" : `${count} breakdowns`),
   },
   headlines: {
@@ -439,7 +429,6 @@ export const en = {
   },
   noScene: "This browser can't show the 3D board. You can still play with the buttons.",
   close: "Close",
-  cancel: "Cancel",
 };
 
 export type Dictionary = typeof en;

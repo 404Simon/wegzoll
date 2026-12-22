@@ -14,6 +14,7 @@ import { SidePage } from "~/components/side-page.tsx";
 import { Wordmark } from "~/components/wordmark.tsx";
 import { useText } from "~/i18n/index.ts";
 import { useIsCompact } from "~/lib/use-media.ts";
+import { useWakeLock } from "~/lib/use-wake-lock.ts";
 import { openMatch, useMatch } from "~/match/store.ts";
 import { useSession } from "~/session/session.ts";
 
@@ -43,6 +44,7 @@ const Missing = () => {
 const Table = () => {
   const isCompact = useIsCompact();
   const status = useMatch((state) => state.view?.status);
+  useWakeLock();
   useEffect(() => hideDeed, []);
   return (
     <>

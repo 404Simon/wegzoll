@@ -10,6 +10,7 @@ import { QrCode } from "../qr-code.tsx";
 import { SettingsForm } from "../settings-form.tsx";
 import { Button } from "../ui/button.tsx";
 import { NumberPlate, VehiclePortrait } from "../vehicle.tsx";
+import { LeaveButton } from "./leave-button.tsx";
 
 const COPIED_MS = 1800;
 const MAX_SEATS = Vehicle.literals.length;
@@ -155,6 +156,7 @@ export const Lobby = () => {
           onChange={(next) => void command({ _tag: "Configure", settings: next })}
         />
       </section>
+      {me && <LeaveButton className="justify-self-start text-sm text-halt" />}
       <div className="sticky bottom-0 -mx-5 grid gap-2 bg-linear-to-t from-paper from-75% to-transparent px-5 pt-6 pb-2">
         {isHost ? (
           <Button size="large" disabled={!canStart} onClick={() => void command({ _tag: "Start" })}>

@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  "@effect/platform-node": 4.2.1
+  "@effect/vitest": 4.2.1
+  "@types/node": 24.12.4
+  effect: 4.2.1
+  vite-plus: 1.11.1
+
+onlyBuiltDependencies:
+  - esbuild

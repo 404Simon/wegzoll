@@ -1,0 +1,25 @@
+{
+  "name": "@wegzoll/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/main.ts",
+    "build": "vp pack",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/sql-sqlite-node": "4.2.1",
+    "drizzle-orm": "1.0.0-rc.6",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@types/node": "catalog:",
+    "@wegzoll/contracts": "workspace:*",
+    "@wegzoll/game": "workspace:*",
+    "drizzle-kit": "1.0.0-rc.6",
+    "vite-plus": "catalog:"
+  }
+}

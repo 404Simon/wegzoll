@@ -1,0 +1,16 @@
+{
+  "name": "@wegzoll/game",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@wegzoll/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "effect": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

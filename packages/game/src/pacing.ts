@@ -1,0 +1,66 @@
+import type { GameEvent } from "@wegzoll/contracts";
+
+export const driveDuration = (steps: number): number => Math.min(500 + Math.abs(steps) * 270, 4600);
+
+export const eventDuration = (event: GameEvent): number => {
+  switch (event._tag) {
+    case "TurnStarted":
+      return 700;
+    case "Rolled":
+      return 2100;
+    case "Drove":
+      return driveDuration(event.steps);
+    case "Towed":
+      return 2600;
+    case "Swapped":
+      return 1800;
+    case "RoadblockHit":
+      return 700;
+    case "Paid":
+      return event.reason === "start" ? 500 : 900;
+    case "TollWaived":
+      return 900;
+    case "Bought":
+      return 1100;
+    case "Dealt":
+      return 260;
+    case "AuctionStarted":
+      return 500;
+    case "AuctionEnded":
+      return 1900;
+    case "CardDrawn":
+      return 3200;
+    case "Built":
+      return 800;
+    case "Demolished":
+      return 400;
+    case "TrickDrawn":
+      return 700;
+    case "TrickPlayed":
+      return 1900;
+    case "HeadlineChanged":
+      return 2600;
+    case "TollsRaised":
+      return 2400;
+    case "TradeAccepted":
+      return 1500;
+    case "JamCleared":
+    case "StayedInJam":
+      return 800;
+    case "WentBankrupt":
+      return 2400;
+    case "FinalRound":
+      return 2400;
+    case "GameEnded":
+      return 500;
+    case "BidPlaced":
+    case "Mortgaged":
+    case "Redeemed":
+    case "TradeOffered":
+    case "TradeClosed":
+      return 0;
+  }
+};
+
+export const eventsDuration = (events: ReadonlyArray<GameEvent>): number =>
+  events.reduce((sum, event) => sum + eventDuration(event), 0);

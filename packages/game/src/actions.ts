@@ -177,6 +177,7 @@ const build = (ctx: Context, id: PlayerId, tile: number): RuleError | undefined 
   if (error || !deed) return error ?? "invalid-target";
   player.cash -= buildCost(ctx.game, tile);
   deed.level += 1;
+  ctx.game.turn.builds += 1;
   ctx.events.push({ _tag: "Built", player: id, tile, level: deed.level });
   return undefined;
 };

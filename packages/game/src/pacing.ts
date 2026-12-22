@@ -35,7 +35,7 @@ export const eventDuration = (event: GameEvent): number => {
     case "Demolished":
       return 400;
     case "TrickDrawn":
-      return 700;
+      return 300;
     case "TrickPlayed":
       return 1900;
     case "HeadlineChanged":

@@ -62,6 +62,7 @@ export const startTurn = (ctx: Context, player: PlayerId): void => {
     rollAgain: false,
     trickPlayed: false,
     tradeOffered: false,
+    builds: 0,
     pendingSteps: 0,
     pendingExpress: false,
   };

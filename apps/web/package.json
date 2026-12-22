@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build": "vp build"
+    "build": "vp build",
+    "portraits": "node portraits/render.ts"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",
@@ -24,10 +25,12 @@
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/router-plugin": "1.170.1",
+    "@types/node": "catalog:",
     "@types/react": "~19.3.0",
     "@types/react-dom": "~19.3.0",
     "@types/three": "0.188.0",
     "@vitejs/plugin-react": "6.4.0",
+    "playwright-core": "1.66.1",
     "tailwindcss": "4.3.5",
     "vite-plus": "catalog:"
   }

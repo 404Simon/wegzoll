@@ -203,6 +203,7 @@ export const Turn = Schema.Struct({
   rollAgain: Schema.Boolean,
   trickPlayed: Schema.Boolean,
   tradeOffered: Schema.Boolean,
+  builds: Schema.Int,
   pendingSteps: Schema.Int,
   pendingExpress: Schema.Boolean,
 });
@@ -329,6 +330,7 @@ export const RuleError = Schema.Literals([
   "not-owner",
   "not-buildable",
   "uneven-build",
+  "build-limit",
   "no-houses-left",
   "has-buildings",
   "already-mortgaged",

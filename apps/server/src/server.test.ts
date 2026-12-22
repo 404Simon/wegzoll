@@ -83,7 +83,7 @@ const send =
   (client: Effect.Success<ReturnType<typeof connect>>, code: MatchCode) => (command: Command) =>
     client.SendCommand({ code, command });
 
-const firstView = <E>(updates: Stream.Stream<MatchUpdate, E>) =>
+const firstOf = <E>(updates: Stream.Stream<MatchUpdate, E>) =>
   updates.pipe(Stream.take(1), Stream.runHead, Effect.flatMap(Effect.fromOption));
 
 layer(TestServer)("accounts", (it) => {
@@ -144,7 +144,7 @@ layer(TestServer, { excludeTestServices: true })("matches", (it) => {
         const refusal = yield* Effect.flip(send(guest, code)({ _tag: "Start" }));
         assert.strictEqual(refusal._tag === "MatchError" ? refusal.code : null, "not-host");
         yield* send(host, code)({ _tag: "Start" });
-        const { view } = yield* firstView(guest.WatchMatch({ code }));
+        const { view } = yield* firstOf(guest.WatchMatch({ code }));
         assert.strictEqual(view.status, "running");
         assert.strictEqual(view.seats.length, 2);
         assert.isNull(view.game?.secrets);
@@ -155,12 +155,29 @@ layer(TestServer, { excludeTestServices: true })("matches", (it) => {
       }),
     );
 
+    it.effect("shows a player online who was already watching before joining", () =>
+      Effect.gen(function* () {
+        const host = yield* connect(yield* register("Hostess"));
+        const guest = yield* connect(yield* register("Lurker"));
+        const code = yield* host.CreateMatch({ settings: SETTINGS });
+        yield* Effect.forkScoped(Stream.runDrain(guest.WatchMatch({ code })));
+        yield* guest.JoinMatch({ code });
+        const { view } = yield* host.WatchMatch({ code }).pipe(
+          Stream.filter(({ view }) =>
+            view.seats.some((seat) => seat.name === "Lurker" && seat.online),
+          ),
+          firstOf,
+        );
+        assert.lengthOf(view.seats, 2);
+      }),
+    );
+
     it.effect("shows spectators the table but not a seat", () =>
       Effect.gen(function* () {
         const host = yield* connect(yield* register("Caster"));
         const code = yield* host.CreateMatch({ settings: SETTINGS });
         const spectator = yield* connect("");
-        const { view } = yield* firstView(spectator.WatchMatch({ code }));
+        const { view } = yield* firstOf(spectator.WatchMatch({ code }));
         assert.isNull(view.me);
         const refusal = yield* Effect.flip(spectator.JoinMatch({ code }));
         assert.strictEqual(refusal._tag === "MatchError" ? refusal.code : null, "not-signed-in");
@@ -182,7 +199,7 @@ layer(TestServer, { excludeTestServices: true })("matches", (it) => {
         const code = yield* host.CreateMatch({ settings: SETTINGS });
         yield* send(host, code)({ _tag: "AddBot" });
         yield* send(host, code)({ _tag: "Start" });
-        const { view } = yield* firstView(host.WatchMatch({ code }));
+        const { view } = yield* firstOf(host.WatchMatch({ code }));
         const { me } = view;
         if (!me) return yield* Effect.die("The host has no seat");
         yield* send(host, code)({ _tag: "SetAutopilot", seat: me, on: true });
@@ -203,7 +220,7 @@ layer(TestServer, { excludeTestServices: true })("matches", (it) => {
         yield* guest.JoinMatch({ code });
         yield* send(host, code)({ _tag: "Start" });
         yield* host.LeaveMatch({ code });
-        const { view } = yield* firstView(guest.WatchMatch({ code }));
+        const { view } = yield* firstOf(guest.WatchMatch({ code }));
         assert.isTrue(view.isHost);
         assert.lengthOf(
           view.seats.filter((seat) => seat.bot),

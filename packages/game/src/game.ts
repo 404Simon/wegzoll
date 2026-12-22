@@ -97,6 +97,7 @@ export const createGame = (
       rollAgain: false,
       trickPlayed: false,
       tradeOffered: false,
+      builds: 0,
       pendingSteps: 0,
       pendingExpress: false,
     },

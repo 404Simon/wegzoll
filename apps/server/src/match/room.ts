@@ -53,16 +53,23 @@ export const makeRoom = Effect.fnUntraced(function* (code: MatchCode) {
   let busyUntil = 0;
   let abandonedSince = yield* Clock.currentTimeMillis;
   let isClosed = false;
-  const connections = new Map<PlayerId, number>();
+  const connections = new Map<UserId, number>();
 
   const lock = yield* Semaphore.make(1);
   const broadcasts = yield* PubSub.bounded<Broadcast>({ capacity: SUBSCRIBER_BUFFER });
   const changes = yield* Queue.sliding<void>(1);
 
+  const onlineSeats = (): ReadonlySet<PlayerId> =>
+    new Set(
+      match.seats.flatMap(({ id, userId }) =>
+        userId !== null && connections.has(userId) ? [id] : [],
+      ),
+    );
+
   const snapshot = (events: ReadonlyArray<GameEvent>, at: number): Broadcast => ({
     match,
     events,
-    online: new Set(connections.keys()),
+    online: onlineSeats(),
     at,
   });
 
@@ -106,7 +113,7 @@ export const makeRoom = Effect.fnUntraced(function* (code: MatchCode) {
   const nextWake = (now: number): Wake | undefined => {
     const { game } = match;
     if (!game || statusOf(match) !== "running") return undefined;
-    if (connections.size === 0) {
+    if (onlineSeats().size === 0) {
       return { _tag: "Abandoned", at: abandonedSince + ABANDONED_AFTER_MS };
     }
     const move = nextBotMove(game);
@@ -151,22 +158,18 @@ export const makeRoom = Effect.fnUntraced(function* (code: MatchCode) {
   });
   yield* Effect.forkScoped(Effect.forever(drive));
 
-  const connect = Effect.fnUntraced(function* (viewer: UserId | null) {
-    const seat = seatOf(match, viewer)?.id;
-    if (!seat) return;
-    connections.set(seat, (connections.get(seat) ?? 0) + 1);
+  const connect = Effect.fnUntraced(function* (viewer: UserId) {
+    connections.set(viewer, (connections.get(viewer) ?? 0) + 1);
     yield* publish([]);
   });
 
-  const disconnect = Effect.fnUntraced(function* (viewer: UserId | null) {
-    const seat = seatOf(match, viewer)?.id;
-    const count = seat && connections.get(seat);
-    if (!seat || !count) return;
-    if (count > 1) {
-      connections.set(seat, count - 1);
+  const disconnect = Effect.fnUntraced(function* (viewer: UserId) {
+    const remaining = (connections.get(viewer) ?? 0) - 1;
+    if (remaining > 0) {
+      connections.set(viewer, remaining);
       return;
     }
-    connections.delete(seat);
+    connections.delete(viewer);
     abandonedSince = yield* Clock.currentTimeMillis;
     yield* publish([]);
   });
@@ -177,7 +180,11 @@ export const makeRoom = Effect.fnUntraced(function* (code: MatchCode) {
         Effect.gen(function* () {
           const subscription = yield* PubSub.subscribe(broadcasts);
           const first = snapshot([], yield* Clock.currentTimeMillis);
-          yield* Effect.acquireRelease(connect(viewer), () => lock.withPermit(disconnect(viewer)));
+          if (viewer !== null) {
+            yield* Effect.acquireRelease(connect(viewer), () =>
+              lock.withPermit(disconnect(viewer)),
+            );
+          }
           return Stream.concat(Stream.make(first), Stream.fromSubscription(subscription)).pipe(
             Stream.map((broadcast): MatchUpdate => ({
               view: viewOf(broadcast.match, viewer, broadcast.online),

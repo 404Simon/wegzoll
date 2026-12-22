@@ -25,6 +25,7 @@ import {
 export const HOUSES_IN_BANK = 32;
 export const HOTELS_IN_BANK = 12;
 export const MAX_TRICKS = 3;
+export const EXPRESS_BUILDS_PER_TURN = 2;
 export const MAX_CRUISE_STEPS = 12;
 
 export const isExpress = (game: Game): boolean => game.settings.mode === "express";
@@ -107,6 +108,7 @@ export const buildError = (game: Game, player: Player, tile: number): RuleError 
   const owned = ownedInRegion(game, player.id, property.region);
   if (owned.some((other) => deedAt(game, other)?.mortgaged)) return "not-buildable";
   if (owned.some((other) => levelOf(game, other) < level)) return "uneven-build";
+  if (isExpress(game) && game.turn.builds >= EXPRESS_BUILDS_PER_TURN) return "build-limit";
   if (level === HOTEL - 1 ? hotelsLeft(game) === 0 : housesLeft(game) === 0) {
     return "no-houses-left";
   }

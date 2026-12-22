@@ -4,9 +4,11 @@
     "module": "Preserve",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
-    "types": ["vite-plus/client"],
+    "rewriteRelativeImportExtensions": false,
+    "erasableSyntaxOnly": false,
+    "types": ["vite-plus/client", "node"],
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "paths": { "~/*": ["./src/*"] }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "portraits", "vite.config.ts"]
 }

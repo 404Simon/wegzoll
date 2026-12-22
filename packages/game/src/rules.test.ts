@@ -161,6 +161,13 @@ describe("building", () => {
     expect(errorOf(express, current(express), { _tag: "Build", tile: 21 })).toBeUndefined();
   });
 
+  it("is limited to two buildings per turn in express", () => {
+    const game = owning(newGame(EXPRESS));
+    const one = act(game, current(game), { _tag: "Build", tile: 21 });
+    const two = act(one, current(game), { _tag: "Build", tile: 23 });
+    expect(errorOf(two, current(game), { _tag: "Build", tile: 24 })).toBe("build-limit");
+  });
+
   it("returns half the price on demolition", () => {
     const game = owning(newGame());
     const built = act(game, current(game), { _tag: "Build", tile: 21 });

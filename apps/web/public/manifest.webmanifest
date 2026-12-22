@@ -1,0 +1,9 @@
+{
+  "name": "Wegzoll",
+  "short_name": "Wegzoll",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#14181c",
+  "theme_color": "#0f3d7a",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

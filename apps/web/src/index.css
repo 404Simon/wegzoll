@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@import "@fontsource-variable/overpass";
+
+@theme {
+  --font-sans: "Overpass Variable", "Overpass", system-ui, sans-serif;
+  --color-highway: #0f4c9c;
+  --color-highway-deep: #0a3570;
+  --color-highway-soft: #dfe9f6;
+  --color-town: #f7c600;
+  --color-town-deep: #dcae00;
+  --color-ink: #1c2126;
+  --color-asphalt: #23292f;
+  --color-gravel: #59626b;
+  --color-kerb: #d9dedb;
+  --color-paper: #ffffff;
+  --color-verge: #eef1ee;
+  --color-go: #187a43;
+  --color-halt: #cf2229;
+  --shadow-sign: 0 1px 0 rgb(255 255 255 / 25%) inset, 0 10px 30px -10px rgb(10 24 44 / 45%);
+  --shadow-card: 0 8px 24px -12px rgb(10 24 44 / 40%);
+  --animate-rise: rise 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+  --animate-flip: flip 0.62s cubic-bezier(0.2, 0.85, 0.25, 1.08) both;
+  --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.97);
+    }
+  }
+
+  @keyframes flip {
+    from {
+      opacity: 0;
+      transform: perspective(900px) rotateY(-80deg) translateY(30px);
+    }
+  }
+
+  @keyframes pulse-ring {
+    from {
+      box-shadow: 0 0 0 0 rgb(247 198 0 / 75%);
+    }
+
+    to {
+      box-shadow: 0 0 0 16px rgb(247 198 0 / 0%);
+    }
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-asphalt);
+    color: var(--color-ink);
+    font-feature-settings: "tnum";
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-town);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .road-sign {
+    border-radius: 18px;
+    background: var(--color-highway);
+    color: white;
+    box-shadow:
+      inset 0 0 0 4px var(--color-highway),
+      inset 0 0 0 6.5px white,
+      var(--shadow-sign);
+  }
+
+  .town-sign {
+    border-radius: 14px;
+    background: var(--color-town);
+    color: var(--color-ink);
+    box-shadow:
+      inset 0 0 0 3px var(--color-town),
+      inset 0 0 0 5px var(--color-ink),
+      var(--shadow-sign);
+  }
+
+  .number-plate {
+    border-radius: 9px;
+    background: var(--color-paper);
+    box-shadow:
+      inset 0 0 0 1.5px var(--color-ink),
+      var(--shadow-card);
+  }
+}
+
+.scene-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  touch-action: none;
+}
+
+.scene-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scene-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 11px 0;
+  border-radius: 8px;
+  background: var(--color-paper);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 30%);
+  color: var(--color-ink);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.scene-label[data-tone="gain"] {
+  background: var(--color-go);
+  color: white;
+}
+
+.scene-label[data-tone="loss"] {
+  background: var(--color-halt);
+  color: white;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+  }
+}

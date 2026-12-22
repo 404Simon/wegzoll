@@ -18,6 +18,8 @@ export interface Insets {
 
 const HANDS_OFF_MS = 6000;
 const FULL_BOARD_DISTANCE = 25;
+const PORTRAIT_ASPECT = 0.8;
+const PORTRAIT_TILT = 0.6;
 const NEAREST = 5;
 const FARTHEST = 60;
 
@@ -34,8 +36,8 @@ export const overviewShot = (tile: number): Shot => ({
 export const plazaShot = (tile: number): Shot => ({
   focus: new Vector3(0, 0.2, 0),
   azimuth: sideRotation(tile) + 0.12,
-  polar: 0.7,
-  distance: 14,
+  polar: 0.74,
+  distance: 9.5,
 });
 
 export const followShot = (position: Vector3): Shot => {
@@ -64,6 +66,7 @@ export class CameraRig {
   #handsOffAt = 0;
   #isHeld = false;
   #fit = 1;
+  #tilt = 1;
 
   constructor(element: HTMLElement) {
     this.#controls = new OrbitControls(this.camera, element);
@@ -91,6 +94,7 @@ export class CameraRig {
     const freeWidth = Math.max(1, width - insets.left - insets.right);
     const freeHeight = Math.max(1, height - insets.top - insets.bottom);
     this.camera.aspect = width / height;
+    this.#tilt = this.camera.aspect < PORTRAIT_ASPECT ? PORTRAIT_TILT : 1;
     const halfTan = Math.tan(MathUtils.degToRad(this.camera.fov / 2));
     const needed = (HALF_BOARD * 1.36) / FULL_BOARD_DISTANCE / halfTan;
     this.#fit = Math.max(1, needed * (height / freeWidth), (needed * 0.9 * height) / freeHeight);
@@ -116,7 +120,7 @@ export class CameraRig {
     const zoomFit = distance >= FULL_BOARD_DISTANCE ? this.#fit : Math.sqrt(this.#fit);
     this.#focus.lerp(focus, pull);
     this.#orbit.theta += shortestTurn(this.#orbit.theta, azimuth) * pull;
-    this.#orbit.phi += (polar - this.#orbit.phi) * pull;
+    this.#orbit.phi += (polar * this.#tilt - this.#orbit.phi) * pull;
     this.#orbit.radius += (distance * zoomFit - this.#orbit.radius) * pull;
     this.#place();
   }

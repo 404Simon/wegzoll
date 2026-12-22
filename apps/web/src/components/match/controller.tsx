@@ -13,6 +13,7 @@ import { type Dictionary, useText } from "~/i18n/index.ts";
 import { VEHICLE_COLORS } from "~/lib/palette.ts";
 import { placeName } from "~/match/names.ts";
 import { useGame, useMe } from "~/match/store.ts";
+import type { Insets } from "~/scene/camera-rig.ts";
 import { BoardScene } from "../game/board-scene.tsx";
 import { PlaceGrid } from "../game/places.tsx";
 import { TradePanel } from "../game/trade.tsx";
@@ -24,6 +25,8 @@ import { VehiclePortrait } from "../vehicle.tsx";
 import { News } from "./news.tsx";
 import { PlayerList } from "./players.tsx";
 import { MatchTools } from "./status-bar.tsx";
+
+const ABOVE_PANEL: Insets = { left: 0, right: 0, top: 0, bottom: 110 };
 
 type Tab = keyof Dictionary["tabs"];
 
@@ -120,7 +123,16 @@ export const Controller = () => {
     <main className="fixed inset-0 flex flex-col bg-verge">
       {me && <Dashboard me={me} />}
       <div className="relative min-h-0 grow overflow-y-auto">
-        {tab === "board" ? <BoardScene /> : <div className="mx-auto max-w-lg p-4">{content()}</div>}
+        {tab === "board" ? (
+          <>
+            <BoardScene insets={ABOVE_PANEL} />
+            <section className="absolute inset-x-3 bottom-3 mx-auto max-w-lg rounded-3xl bg-paper p-4 shadow-card">
+              <TurnPanel />
+            </section>
+          </>
+        ) : (
+          <div className="mx-auto max-w-lg p-4">{content()}</div>
+        )}
       </div>
       <nav className="flex shrink-0 bg-paper pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-12px_rgb(0_0_0/40%)]">
         {(me ? TABS : SPECTATOR_TABS).map(([name, Icon]) => (

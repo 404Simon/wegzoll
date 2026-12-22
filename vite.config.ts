@@ -8,6 +8,7 @@ export default defineConfig({
     allowOnly: !process.env["CI"],
     retry: 0,
     testTimeout: 60_000,
+    server: { deps: { inline: ["@effect/vitest"] } },
   },
   fmt: {
     ignorePatterns: ["**/dist/**", ...generated],
@@ -68,5 +69,11 @@ export default defineConfig({
       "oxc/no-map-spread": "off",
       "typescript/no-unsafe-type-assertion": "off",
     },
+    overrides: [
+      {
+        files: ["apps/server/**", "packages/**"],
+        rules: { "react/rules-of-hooks": "off" },
+      },
+    ],
   },
 });

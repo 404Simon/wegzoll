@@ -209,10 +209,35 @@ describe("debt", () => {
   });
 
   it("puts an express player back on the road instead of out", () => {
-    const { visitor, game } = indebted();
+    const { visitor, owner, game } = indebted();
     const express = { ...game, settings: EXPRESS };
     const back = act(driveTo(express, 39), visitor, { _tag: "GiveUp" });
-    expect(findPlayer(back, visitor)).toMatchObject({ bankrupt: false, cash: 400, breakdowns: 1 });
+    expect(findPlayer(back, visitor)).toMatchObject({ bankrupt: false, cash: 800, breakdowns: 1 });
+    expect(ownerOf(back, 5)).toBeNull();
+    expect(cashOf(back, owner)).toBe(1500 + 1950);
+  });
+});
+
+describe("the express tailwind", () => {
+  const nextRound = (worthOfLast: number) => {
+    const game = newGame(EXPRESS);
+    const last = game.players[1];
+    if (!last) throw new Error("No second player");
+    const poor = withPlayer(withDeeds(game, [...game.deeds.keys()], { owner: null }), last.id, {
+      cash: worthOfLast,
+    });
+    const ending: Game = manage({ ...poor, turn: { ...poor.turn, player: last.id } });
+    const outcome = applyAction(ending, last.id, { _tag: "EndTurn" }, 0);
+    if ("error" in outcome) throw new Error(outcome.error);
+    return outcome.events.filter((event) => event._tag === "Paid" && event.reason === "tailwind");
+  };
+
+  it("helps a driver who has fallen far behind", () => {
+    expect(nextRound(300)).toMatchObject([{ amount: 200 }]);
+  });
+
+  it("stays away from a close match", () => {
+    expect(nextRound(1400)).toEqual([]);
   });
 });
 

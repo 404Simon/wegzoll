@@ -33,6 +33,7 @@ export const describeEvent = (
       return text.log.roadblock(name(event.player), place(event.tile));
     case "Paid": {
       const amount = formatMoney(event.amount);
+      if (event.reason === "tailwind") return text.log.tailwind(name(event.to), amount);
       if (event.from === null) return text.log.received(name(event.to), amount);
       if (event.to === null) return text.log.paidBank(name(event.from), amount);
       return event.reason === "toll"

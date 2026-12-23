@@ -14,7 +14,7 @@ import {
   transferFee,
 } from "./queries.ts";
 
-const RESTART_CASH = 400;
+const RESTART_CASH = 800;
 
 export const receive = (
   ctx: Context,
@@ -98,7 +98,9 @@ export const nextLiquidation = (game: Game, id: PlayerId): Liquidation => {
 export const goBankrupt = (ctx: Context, id: PlayerId, creditor: PlayerId | null): void => {
   const { game } = ctx;
   const player = playerIn(game, id);
+  const out = !isExpress(game);
   const heir = creditor ? playerIn(game, creditor) : undefined;
+  const newOwner = out ? (heir?.id ?? null) : null;
   const tiles = tilesOwnedBy(game, id);
   for (const tile of tiles) {
     const deed = game.deeds[tile];
@@ -109,15 +111,14 @@ export const goBankrupt = (ctx: Context, id: PlayerId, creditor: PlayerId | null
     }
     deed.level = 0;
     deed.festival = false;
-    deed.owner = heir?.id ?? null;
-    if (!heir) deed.mortgaged = false;
+    deed.owner = newOwner;
+    if (!newOwner) deed.mortgaged = false;
   }
   if (heir) {
     heir.cash += player.cash;
     heir.passes += player.passes;
-    heir.cash -= Math.min(heir.cash, transferFee(game, tiles));
+    if (newOwner) heir.cash -= Math.min(heir.cash, transferFee(game, tiles));
   }
-  const out = !isExpress(game);
   player.cash = out ? 0 : RESTART_CASH;
   player.passes = 0;
   player.breakdowns += 1;

@@ -193,7 +193,7 @@ export const en = {
     text: "Sell buildings, mortgage places or trade. The bill is paid as soon as you have enough.",
     giveUp: "Declare bankruptcy",
     breakdown: "Call roadside assistance",
-    breakdownText: "You lose your places and restart with 400.",
+    breakdownText: "Your places go back on the market and you restart with 800.",
   },
   deed: {
     toll: "Toll",
@@ -360,6 +360,7 @@ export const en = {
     paidBank: (name: string, amount: string) => `${name} paid ${amount}`,
     paidPlayer: (name: string, other: string, amount: string) => `${name} paid ${other} ${amount}`,
     received: (name: string, amount: string) => `${name} received ${amount}`,
+    tailwind: (name: string, amount: string) => `${name} gets a tailwind of ${amount}`,
     waived: (name: string) => `${name} dodged the toll`,
     bought: (name: string, place: string, price: string) => `${name} bought ${place} for ${price}`,
     built: (name: string, place: string) => `${name} built at ${place}`,
@@ -423,7 +424,7 @@ export const en = {
       },
       {
         title: "Express",
-        text: "Everyone starts with a few places and two tricks. Two places of a group are enough to build, at most two buildings per turn. The third die adds spaces, lets you steer or takes you on to the next free place. Every round brings a headline, and tolls rise as night falls. When the clock runs out there is one last round, and the richest driver wins. A bankrupt driver starts again with 400.",
+        text: "Everyone starts with a few places and two tricks. Two places of a group are enough to build, at most two buildings per turn. The third die adds spaces, lets you steer or takes you on to the next free place. Every round brings a headline, and tolls rise as night falls. When the clock runs out there is one last round, and the richest driver wins. A bankrupt driver starts again with 800, and their places go back on the market. Whoever falls far behind gets a tailwind of 200 and a trick each round.",
       },
     ],
   },

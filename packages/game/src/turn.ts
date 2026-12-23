@@ -1,7 +1,7 @@
 import type { Headline, HeadlineKind, PlayerId, Region } from "@wegzoll/contracts";
 import { type Context, enter, playerIn } from "./draft.ts";
 import { isDecided, receive, settleNextDebt } from "./money.ts";
-import { drive, nextUnownedStreet } from "./movement.ts";
+import { drawTrick, drive, nextUnownedStreet } from "./movement.ts";
 import {
   activePlayers,
   buildError,
@@ -13,6 +13,8 @@ import {
 import { pick } from "./random.ts";
 
 const HEADLINE_BONUS = 100;
+const TAILWIND_CASH = 200;
+const TRAILING_FACTOR = 2;
 const TOLL_STAGES = [
   { from: 0.7, factor: 2 },
   { from: 0.35, factor: 1.5 },
@@ -92,6 +94,7 @@ const startRound = (ctx: Context): boolean => {
   }
   raiseTolls(ctx, game.endsAt);
   changeHeadline(ctx);
+  sendTailwind(ctx);
   return true;
 };
 
@@ -117,6 +120,15 @@ const changeHeadline = (ctx: Context): void => {
   for (const player of activePlayers(ctx.game)) {
     receive(ctx, player.id, HEADLINE_BONUS, "headline");
   }
+};
+
+const sendTailwind = (ctx: Context): void => {
+  const ranking = standings(ctx.game);
+  const leader = ranking[0];
+  const last = ranking.at(-1);
+  if (!leader || !last || last.worth * TRAILING_FACTOR > leader.worth) return;
+  receive(ctx, last.player, TAILWIND_CASH, "tailwind");
+  drawTrick(ctx, last.player);
 };
 
 const finish = (ctx: Context): void => {

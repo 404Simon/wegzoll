@@ -60,4 +60,5 @@ A match runs for 15 or 20 minutes, then everyone gets one last round and the ric
 - Two places of a group are enough to build, with at most two buildings per turn.
 - Every round has a headline, such as doubled tolls in France or no tolls in Norway.
 - Tolls rise to 1.5 times and then twice as the board turns from day to dusk to night.
-- A bankrupt driver restarts with 400 instead of leaving the game.
+- A bankrupt driver restarts with 800 instead of leaving, and their places go back on the market.
+- A driver worth less than half of the leader gets a tailwind of 200 and a trick every round.

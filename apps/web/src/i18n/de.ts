@@ -158,7 +158,7 @@ export const de: Dictionary = {
     text: "Verkauf Gebäude, nimm Hypotheken auf oder handle. Sobald es reicht, wird automatisch bezahlt.",
     giveUp: "Bankrott erklären",
     breakdown: "Pannendienst rufen",
-    breakdownText: "Du verlierst deine Orte und fängst mit 400 neu an.",
+    breakdownText: "Deine Orte kommen zurück auf den Markt und du fängst mit 800 neu an.",
   },
   deed: {
     toll: "Zoll",
@@ -372,6 +372,7 @@ export const de: Dictionary = {
     paidBank: (name, amount) => `${name} zahlt ${amount}`,
     paidPlayer: (name, other, amount) => `${name} zahlt ${amount} an ${other}`,
     received: (name, amount) => `${name} bekommt ${amount}`,
+    tailwind: (name, amount) => `${name} bekommt ${amount} Rückenwind`,
     waived: (name) => `${name} fährt zollfrei durch`,
     bought: (name, place, price) => `${name} kauft ${place} für ${price}`,
     built: (name, place) => `${name} baut: ${place}`,
@@ -435,7 +436,7 @@ export const de: Dictionary = {
       },
       {
         title: "Express",
-        text: "Alle starten mit ein paar Orten und zwei Tricks. Zwei Orte einer Gruppe reichen zum Bauen, höchstens zwei Gebäude pro Zug. Der dritte Würfel gibt Zusatzfelder, lässt dich lenken oder bringt dich weiter zum nächsten freien Ort. Jede Runde gibt es eine Schlagzeile, und mit der Nacht steigen die Zölle. Läuft die Uhr ab, folgt eine letzte Runde, und wer das größte Vermögen hat, gewinnt. Wer bankrott geht, fängt mit 400 neu an.",
+        text: "Alle starten mit ein paar Orten und zwei Tricks. Zwei Orte einer Gruppe reichen zum Bauen, höchstens zwei Gebäude pro Zug. Der dritte Würfel gibt Zusatzfelder, lässt dich lenken oder bringt dich weiter zum nächsten freien Ort. Jede Runde gibt es eine Schlagzeile, und mit der Nacht steigen die Zölle. Läuft die Uhr ab, folgt eine letzte Runde, und wer das größte Vermögen hat, gewinnt. Wer bankrott geht, fängt mit 800 neu an, und die Orte kommen zurück auf den Markt. Wer weit zurückliegt, bekommt jede Runde 200 Rückenwind und einen Trick.",
       },
     ],
   },

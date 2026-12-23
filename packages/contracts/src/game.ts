@@ -185,6 +185,7 @@ export const PayReason = Schema.Literals([
   "pot",
   "headline",
   "takeover",
+  "tailwind",
 ]);
 export type PayReason = typeof PayReason.Type;
 

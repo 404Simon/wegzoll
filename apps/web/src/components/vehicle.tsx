@@ -46,18 +46,16 @@ export const NumberPlate = ({
   children,
 }: NumberPlateProps) => (
   <div
-    className={`number-plate flex h-14 w-full items-stretch overflow-hidden transition ${isFaded ? "opacity-55 grayscale" : ""} ${isActive ? "animate-pulse-ring" : ""}`}
+    className={`number-plate flex min-h-14 w-full items-stretch overflow-hidden transition ${isFaded ? "opacity-55 grayscale" : ""} ${isActive ? "animate-pulse-ring" : ""}`}
   >
     <span className="flex w-8 shrink-0 flex-col items-center justify-end bg-highway pb-1 text-[11px] leading-none font-extrabold text-white">
       <span className="mb-auto h-2.5 w-full" style={{ backgroundColor: VEHICLE_COLORS[vehicle] }} />
       {COUNTRY_CODES[vehicle]}
     </span>
-    <VehiclePortrait vehicle={vehicle} className="-mr-1 h-full w-14 scale-110" />
-    <span className="flex min-w-0 grow flex-col justify-center px-1.5 leading-none">
+    <VehiclePortrait vehicle={vehicle} className="-mr-1 h-14 w-14 scale-110 self-center" />
+    <span className="flex min-w-0 grow flex-col justify-center px-1.5 pb-1 leading-none">
       <span className="truncate pt-1 text-[17px] font-extrabold tracking-wide">{name}</span>
-      {detail && (
-        <span className="truncate pt-0.5 text-xs font-semibold text-gravel">{detail}</span>
-      )}
+      {detail && <span className="pt-0.5 text-xs font-semibold text-gravel">{detail}</span>}
     </span>
     {children && <span className="flex shrink-0 items-center gap-1.5 pr-3">{children}</span>}
   </div>

@@ -22,7 +22,7 @@ import { MatchStore } from "./store.ts";
 
 const BOT_THINKING_MS = 900;
 const ABANDONED_AFTER_MS = 20_000;
-const SUBSCRIBER_BUFFER = 256;
+const SUBSCRIBER_BUFFER = 64;
 
 interface Broadcast {
   readonly match: Match;
@@ -56,7 +56,7 @@ export const makeRoom = Effect.fnUntraced(function* (code: MatchCode) {
   const connections = new Map<UserId, number>();
 
   const lock = yield* Semaphore.make(1);
-  const broadcasts = yield* PubSub.bounded<Broadcast>({ capacity: SUBSCRIBER_BUFFER });
+  const broadcasts = yield* PubSub.sliding<Broadcast>({ capacity: SUBSCRIBER_BUFFER });
   const changes = yield* Queue.sliding<void>(1);
 
   const onlineSeats = (): ReadonlySet<PlayerId> =>

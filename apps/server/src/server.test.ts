@@ -212,6 +212,26 @@ layer(TestServer, { excludeTestServices: true })("matches", (it) => {
       }),
     );
 
+    it.effect("keeps the match moving when a watcher stops reading", () =>
+      Effect.gen(function* () {
+        const host = yield* connect(yield* register("Mover"));
+        const code = yield* host.CreateMatch({ settings: SETTINGS });
+        const stuck = yield* connect("");
+        yield* Effect.forkScoped(Stream.runForEach(stuck.WatchMatch({ code }), () => Effect.never));
+        yield* Effect.forEach(Array.from({ length: 300 }), (_, index) =>
+          send(
+            host,
+            code,
+          )({
+            _tag: "ChooseVehicle",
+            vehicle: index % 2 === 0 ? "taxi" : "cab",
+          }),
+        ).pipe(Effect.timeout("20 seconds"));
+        const { view } = yield* firstOf(host.WatchMatch({ code }));
+        assert.strictEqual(view.seats[0]?.vehicle, "cab");
+      }),
+    );
+
     it.effect("hands a leaver's seat to a bot and closes an empty match", () =>
       Effect.gen(function* () {
         const host = yield* connect(yield* register("Leaver"));

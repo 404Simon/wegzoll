@@ -38,11 +38,11 @@
 
   @keyframes pulse-ring {
     from {
-      box-shadow: 0 0 0 0 rgb(247 198 0 / 75%);
+      box-shadow: 0 0 0 0 rgb(247 198 0 / 100%);
     }
 
     to {
-      box-shadow: 0 0 0 16px rgb(247 198 0 / 0%);
+      box-shadow: 0 0 0 7px rgb(247 198 0 / 0%);
     }
   }
 }

@@ -73,7 +73,7 @@ export const BoardView = () => {
       </header>
       <aside className="absolute top-18 left-2 max-h-[calc(100%-5rem)] w-78 overflow-y-auto p-2">
         <PlayerList />
-        <div className="mt-3 rounded-2xl bg-paper/92 p-3 shadow-card">
+        <div className="mt-3 rounded-2xl bg-paper/92 p-3 shadow-card has-[ul:empty]:hidden">
           <News limit={7} />
         </div>
       </aside>

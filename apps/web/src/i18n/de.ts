@@ -454,6 +454,14 @@ export const de: Dictionary = {
       'Der Kegelclub: "Mindestens sehr gut"?! Alle kennen jetzt unsere Ergebnisse. Deine Mitspieler standen auch in der Datenbank. Zahl jedem 25.',
     "postcard-leak-lawyer":
       'Kanzlei Streit & Partner: Sie versprachen Security, die "mindestens sehr gut" ist. Das Gericht hat elf Minuten gelacht. Zahl 150.',
+    "postcard-note-ash":
+      "Dein Nachbar von unten: Du hast auf mich runtergeascht! Aus dem Fenster, direkt auf die Glatze. Verbrannt, verklagt, gewonnen. Zahl 90.",
+    "postcard-note-joni":
+      'Joni, dein Dozent: Ich habe deine Präsentation gesehen. Leider bis zum Ende. "This gives you minus points." Zahl 60.',
+    "postcard-note-steppi":
+      "Steppi: Du hast noch Kopiergeld von der Uni offen! Ich hab es angelegt, du bekommst es jetzt in Dividenden zurück. Du bekommst 80.",
+    "postcard-note-cardano":
+      "Deine Kryptobörse: Du hast Cardano gehebelt getradet. Der Hebel hat funktioniert, nur in die andere Richtung. Zahl 120 nach.",
   },
   tiles: {
     start: { name: "Start", text: "Jedes Mal beim Überfahren gibt es 200." },

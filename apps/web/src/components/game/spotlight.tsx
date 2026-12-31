@@ -1,15 +1,20 @@
-import type { Game, GameEvent, Player, PlayerId } from "@wegzoll/contracts";
+import type { CardId, Game, GameEvent, Player, PlayerId } from "@wegzoll/contracts";
 import { findPlayer, propertyAt } from "@wegzoll/game";
 import {
   Armchair,
+  Cigarette,
+  type LucideIcon,
   Megaphone,
   MoonStar,
+  Presentation,
+  Printer,
   Radio,
   ServerCrash,
   ShieldCheck,
   Siren,
   Stamp,
   Timer,
+  TrendingDown,
   Wrench,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -57,40 +62,54 @@ const RadioCard = ({ text, body }: { readonly text: Dictionary; readonly body: s
   </div>
 );
 
-const Postcard = ({
-  text,
-  body,
-  isAngry,
-}: {
-  readonly text: Dictionary;
-  readonly body: string;
-  readonly isAngry: boolean;
-}) => (
-  <div className="flex w-md max-w-full animate-flip rounded-md bg-white p-2.5 shadow-2xl">
-    <div
-      className={`grid shrink-0 ${isAngry ? "w-1/4" : "w-2/5"} place-items-center overflow-hidden rounded-sm ${isAngry ? "bg-halt p-3 text-white" : "bg-linear-to-b from-[#8fcbe8] to-[#a9cf7a]"}`}
-    >
-      {isAngry ? (
-        <ServerCrash className="w-full max-w-20" size="100%" strokeWidth={1.6} />
-      ) : (
-        <PlacePortrait tile={13} className="w-full scale-110" />
-      )}
-    </div>
-    <div className="flex grow flex-col pt-4 pr-2 pb-2 pl-4">
-      <div className="flex items-start justify-between pb-3 text-sm font-bold text-gravel">
-        {text.decks.postcard}
-        <span className="grid size-11 -translate-y-1 rotate-6 place-items-center border-2 border-dashed border-halt text-halt">
-          <Stamp className="size-6" />
-        </span>
-      </div>
-      <p
-        className={`leading-snug font-bold ${isAngry ? "text-[17px] text-pretty" : "text-xl text-balance"}`}
+interface Letterhead {
+  readonly icon: LucideIcon;
+  readonly tone: string;
+}
+
+const LEAK: Letterhead = { icon: ServerCrash, tone: "bg-halt" };
+
+const LETTERHEADS: Partial<Record<CardId, Letterhead>> = {
+  "postcard-leak-diary": LEAK,
+  "postcard-leak-dentist": LEAK,
+  "postcard-leak-password": LEAK,
+  "postcard-leak-bowling": LEAK,
+  "postcard-leak-lawyer": LEAK,
+  "postcard-note-ash": { icon: Cigarette, tone: "bg-asphalt" },
+  "postcard-note-joni": { icon: Presentation, tone: "bg-highway" },
+  "postcard-note-steppi": { icon: Printer, tone: "bg-go" },
+  "postcard-note-cardano": { icon: TrendingDown, tone: "bg-halt" },
+};
+
+const Postcard = ({ text, card }: { readonly text: Dictionary; readonly card: CardId }) => {
+  const letterhead = LETTERHEADS[card];
+  return (
+    <div className="flex w-md max-w-full animate-flip rounded-md bg-white p-2.5 shadow-2xl">
+      <div
+        className={`grid shrink-0 place-items-center overflow-hidden rounded-sm ${letterhead ? `w-1/4 p-3 text-white ${letterhead.tone}` : "w-2/5 bg-linear-to-b from-[#8fcbe8] to-[#a9cf7a]"}`}
       >
-        {body}
-      </p>
+        {letterhead ? (
+          <letterhead.icon className="w-full max-w-20" size="100%" strokeWidth={1.6} />
+        ) : (
+          <PlacePortrait tile={13} className="w-full scale-110" />
+        )}
+      </div>
+      <div className="flex grow flex-col pt-4 pr-2 pb-2 pl-4">
+        <div className="flex items-start justify-between pb-3 text-sm font-bold text-gravel">
+          {text.decks.postcard}
+          <span className="grid size-11 -translate-y-1 rotate-6 place-items-center border-2 border-dashed border-halt text-halt">
+            <Stamp className="size-6" />
+          </span>
+        </div>
+        <p
+          className={`leading-snug font-bold ${letterhead ? "text-[17px] text-pretty" : "text-xl text-balance"}`}
+        >
+          {text.cards[card]}
+        </p>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const IncidentPoster = ({
   event,
@@ -176,11 +195,7 @@ const spotlightFor = (
       return event.deck === "radio" ? (
         <RadioCard text={text} body={text.cards[event.card]} />
       ) : (
-        <Postcard
-          text={text}
-          body={text.cards[event.card]}
-          isAngry={event.card.startsWith("postcard-leak-")}
-        />
+        <Postcard text={text} card={event.card} />
       );
     case "IncidentHappened":
       return <IncidentPoster event={event} text={text} />;

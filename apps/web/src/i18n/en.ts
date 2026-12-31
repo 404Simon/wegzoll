@@ -454,6 +454,14 @@ export const en = {
       'The bowling club: "At least very good"?! Everyone knows our scores now. Your fellow drivers were in that database too. Pay each of them 25.',
     "postcard-leak-lawyer":
       'Law firm Streit & Partner: You promised security that is "at least very good". The court laughed for eleven minutes. Pay 150.',
+    "postcard-note-ash":
+      "Your downstairs neighbour: You flicked your ash on me! Out of the window, right onto my bald head. Burnt, sued, won. Pay 90.",
+    "postcard-note-joni":
+      'Joni, your lecturer: I saw your presentation. Sadly, all of it. "This gives you minus points." Pay 60.',
+    "postcard-note-steppi":
+      "Steppi: You still had copy money open at uni! I invested it, and now you get it back in dividends. Collect 80.",
+    "postcard-note-cardano":
+      "Your crypto exchange: You traded Cardano with leverage. The leverage worked, just in the other direction. Pay another 120.",
   },
   tiles: {
     start: { name: "Start", text: "Collect 200 every time you pass." },

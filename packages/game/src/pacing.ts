@@ -6,6 +6,8 @@ const PAYMENT_DURATIONS: Partial<Record<PayReason, number>> = {
   headline: 400,
 };
 
+const LONG_CARD = /^postcard-(leak|note)-/;
+
 export const driveDuration = (steps: number): number => Math.min(500 + Math.abs(steps) * 270, 4600);
 
 export const eventDuration = (event: GameEvent): number => {
@@ -35,7 +37,7 @@ export const eventDuration = (event: GameEvent): number => {
     case "AuctionEnded":
       return 1900;
     case "CardDrawn":
-      return event.card.startsWith("postcard-leak-") ? 6000 : 3200;
+      return LONG_CARD.test(event.card) ? 6000 : 3200;
     case "IncidentHappened":
       return 3400;
     case "ChaiAnswered":

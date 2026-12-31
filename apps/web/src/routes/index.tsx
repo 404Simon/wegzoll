@@ -30,12 +30,12 @@ const Home = () => {
       {status === "ready" && !user && <Welcome />}
       {user && (
         <>
-          <p className="flex items-baseline justify-between pt-5 pb-5">
-            <span className="text-2xl font-extrabold">{user.username}</span>
+          <p className="flex items-baseline justify-between gap-4 pt-5 pb-5">
+            <span className="truncate text-2xl font-extrabold">{user.username}</span>
             <button
               type="button"
               onClick={() => void signOut()}
-              className="min-h-9 text-sm font-semibold text-highway underline-offset-4 hover:underline"
+              className="min-h-9 shrink-0 text-sm font-semibold text-highway underline-offset-4 hover:underline"
             >
               {text.auth.signOut}
             </button>

@@ -9,6 +9,7 @@ import {
   tilesOwnedBy,
 } from "@wegzoll/game";
 import { Hotel, House } from "lucide-react";
+import type { ReactNode } from "react";
 import { useText } from "~/i18n/index.ts";
 import { useGame, useMe } from "~/match/store.ts";
 import { bandColor, PlacePortrait } from "./deed.tsx";
@@ -28,6 +29,10 @@ const Buildings = ({ level }: { readonly level: number }) => {
     </span>
   );
 };
+
+export const PlaceTiles = ({ children }: { readonly children: ReactNode }) => (
+  <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2">{children}</div>
+);
 
 export const PlaceTile = ({
   tile,
@@ -60,11 +65,14 @@ export const PlaceTile = ({
         </span>
       )}
       <span className="h-1.5" style={{ backgroundColor: bandColor(property) }} />
-      <span className="flex min-h-10 items-center bg-paper px-2 pt-1 pb-0.5 text-[13px] leading-tight font-bold">
+      <span
+        className="grid min-h-10 items-center bg-paper px-2 pt-1 pb-0.5 text-[13px] leading-tight font-bold hyphens-auto"
+        lang="de"
+      >
         {property.name}
       </span>
       {deed.mortgaged && (
-        <span className="absolute top-5 left-1/2 -translate-x-1/2 -rotate-6 rounded bg-ink px-2 pt-1 pb-0.5 text-[11px] font-bold text-white">
+        <span className="absolute top-5 left-1/2 -translate-x-1/2 -rotate-6 rounded bg-ink px-2 pt-1 pb-0.5 text-[11px] font-bold whitespace-nowrap text-white">
           {text.deed.mortgaged}
         </span>
       )}
@@ -86,7 +94,7 @@ export const PlaceGrid = ({ player }: { readonly player: Player }) => {
     );
   }
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
+    <PlaceTiles>
       {owned.map((tile) => (
         <PlaceTile
           key={tile}
@@ -95,7 +103,7 @@ export const PlaceGrid = ({ player }: { readonly player: Player }) => {
           onSelect={showDeed}
         />
       ))}
-    </div>
+    </PlaceTiles>
   );
 };
 

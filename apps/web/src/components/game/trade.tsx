@@ -10,7 +10,7 @@ import { Money } from "../money.tsx";
 import { Button } from "../ui/button.tsx";
 import { VehiclePortrait } from "../vehicle.tsx";
 import { AmountInput } from "./amount-input.tsx";
-import { PlaceTile } from "./places.tsx";
+import { PlaceTile, PlaceTiles } from "./places.tsx";
 
 interface Draft {
   readonly to: PlayerId;
@@ -31,7 +31,7 @@ const SideSummary = ({ title, side }: { readonly title: string; readonly side: T
   return (
     <div className="rounded-xl bg-verge p-3">
       <h4 className="pb-1 text-sm font-bold text-gravel">{title}</h4>
-      <ul className="grid gap-0.5 font-bold">
+      <ul className="flex flex-wrap gap-x-4 gap-y-0.5 font-bold">
         {side.tiles.map((tile) => (
           <li key={tile}>{placeName(text, tile)}</li>
         ))}
@@ -78,12 +78,12 @@ export const TradeOffer = ({
     <article className="grid gap-2 rounded-2xl bg-paper p-3 ring-2 ring-highway">
       <h3 className="flex items-center gap-2 text-lg font-extrabold">
         <VehiclePortrait vehicle={partner.vehicle} className="size-11" />
-        {isIncoming ? text.trade.incoming(partner.name) : text.trade.outgoing(partner.name)}
+        <span className="min-w-0">
+          {isIncoming ? text.trade.incoming(partner.name) : text.trade.outgoing(partner.name)}
+        </span>
       </h3>
-      <div className="grid grid-cols-2 gap-2">
-        <SideSummary title={text.trade.youGive} side={isIncoming ? trade.want : trade.give} />
-        <SideSummary title={text.trade.youGet} side={isIncoming ? trade.give : trade.want} />
-      </div>
+      <SideSummary title={text.trade.youGive} side={isIncoming ? trade.want : trade.give} />
+      <SideSummary title={text.trade.youGet} side={isIncoming ? trade.give : trade.want} />
       <Fee tiles={isIncoming ? trade.give.tiles : trade.want.tiles} />
       {isIncoming ? (
         <div className="grid grid-cols-2 gap-2">
@@ -135,10 +135,10 @@ const SideEditor = ({
   const text = useText();
   const tiles = tilesOwnedBy(game, owner.id);
   return (
-    <section>
-      <h3 className="pb-2 text-lg font-extrabold">{title}</h3>
-      {tiles.length === 0 && <p className="pb-2 text-gravel">{text.trade.noPlaces}</p>}
-      <div className="grid grid-cols-3 gap-2 pb-3">
+    <section className="grid gap-3">
+      <h3 className="text-lg font-extrabold">{title}</h3>
+      {tiles.length === 0 && <p className="text-gravel">{text.trade.noPlaces}</p>}
+      <PlaceTiles>
         {tiles.map((tile) => (
           <PlaceTile
             key={tile}
@@ -147,7 +147,7 @@ const SideEditor = ({
             onSelect={() => onChange({ ...side, tiles: toggled(side.tiles, tile) })}
           />
         ))}
-      </div>
+      </PlaceTiles>
       <AmountInput
         label={`${title}: ${text.game.cash}`}
         value={side.cash}

@@ -48,7 +48,7 @@ const MatchRow = ({ match }: { readonly match: MatchSummary }) => {
         <span className="min-w-0 grow">
           <span className="flex items-baseline gap-2 leading-tight">
             <span className="text-xl font-extrabold">{text.modes[match.settings.mode].name}</span>
-            <span className="text-sm font-semibold text-white/80">
+            <span className="min-w-0 text-sm font-semibold text-white/80">
               {winner ? text.home.wonBy(winner.name) : text.home.status[match.status]}
               {match.round > 0 && !winner && `, ${text.home.round(match.round)}`}
             </span>
@@ -115,8 +115,8 @@ export const Matches = () => {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-6">
-      <section className="grid grid-cols-1 gap-3">
+    <div className="grid gap-6">
+      <section className="grid gap-3">
         <h2 className="text-xl font-extrabold">{text.home.newMatch}</h2>
         <ModePicker settings={settings} onChange={setSettings} />
         <Button disabled={isCreating} onClick={() => void create()}>
@@ -126,10 +126,10 @@ export const Matches = () => {
         <JoinByCode />
         <ScanButton />
       </section>
-      <section className="grid grid-cols-1 gap-3">
+      <section className="grid gap-3">
         <h2 className="text-xl font-extrabold">{text.home.yourMatches}</h2>
         {matches?.length === 0 && <p className="text-gravel">{text.home.noMatches}</p>}
-        <ul className="grid grid-cols-1 gap-2">
+        <ul className="grid gap-2">
           {matches?.map((match) => (
             <MatchRow key={match.code} match={match} />
           ))}

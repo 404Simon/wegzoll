@@ -78,6 +78,10 @@
 }
 
 @layer base {
+  * {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
   html,
   body,
   #root {
@@ -89,6 +93,7 @@
     background: var(--color-asphalt);
     color: var(--color-ink);
     font-feature-settings: "tnum";
+    overflow-wrap: break-word;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior: none;
   }

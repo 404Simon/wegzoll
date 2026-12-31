@@ -31,7 +31,7 @@ import { AmountInput } from "./amount-input.tsx";
 import { DeedHero } from "./deed.tsx";
 import { CardAnswer } from "./drawn-card.tsx";
 import { Narration } from "./narration.tsx";
-import { PlaceTile } from "./places.tsx";
+import { PlaceTile, PlaceTiles } from "./places.tsx";
 import { MissingCash, RivalTurn } from "./rival-turn.tsx";
 import { showDeed } from "./selection.ts";
 import { SteerOptions } from "./steer-options.tsx";
@@ -49,7 +49,7 @@ const Heading = ({
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="truncate pt-1 text-2xl leading-tight font-extrabold">{title}</h2>
+        <h2 className="pt-1 text-2xl leading-tight font-extrabold text-balance">{title}</h2>
         {children && (
           <div className="text-[15px] leading-snug font-medium text-gravel">{children}</div>
         )}
@@ -242,11 +242,11 @@ const PlacePicks = ({
   tiles.length > 0 && (
     <div className="grid gap-2">
       <p className="font-semibold text-gravel">{label}</p>
-      <div className="grid grid-cols-3 gap-2">
+      <PlaceTiles>
         {tiles.map((tile) => (
           <PlaceTile key={tile} tile={tile} onSelect={showDeed} />
         ))}
-      </div>
+      </PlaceTiles>
     </div>
   );
 
@@ -284,10 +284,12 @@ const AuctionStep = ({
         {me?.id !== game.turn.player && text.auction.why(playerName(game, game.turn.player))}
       </Heading>
       <DeedHero tile={phase.tile} />
-      <div className="flex min-h-14 items-center justify-between rounded-xl bg-verge px-4">
-        <span className="flex items-center gap-2 font-semibold">
+      <div className="flex min-h-14 items-center justify-between gap-3 rounded-xl bg-verge px-4 py-1.5">
+        <span className="flex min-w-0 items-center gap-2 leading-tight font-semibold">
           {leader && <VehiclePortrait vehicle={leader.vehicle} className="size-10" />}
-          {leader ? text.auction.highest(leader.name) : text.auction.noBid}
+          <span className="min-w-0">
+            {leader ? text.auction.highest(leader.name) : text.auction.noBid}
+          </span>
         </span>
         <Money amount={phase.bid} className="pt-1 text-3xl font-extrabold" />
       </div>

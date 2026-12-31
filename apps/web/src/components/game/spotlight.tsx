@@ -34,7 +34,7 @@ const Sign = ({
     <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-white text-highway">
       {icon}
     </span>
-    <span>
+    <span className="min-w-0">
       <span className="block pt-0.5 text-2xl leading-tight font-extrabold text-balance">
         {title}
       </span>
@@ -87,9 +87,9 @@ const AuctionResult = ({
           .map((bid) => (
             <li
               key={bid.player}
-              className={`flex justify-between rounded-lg px-3 pt-1.5 pb-1 font-bold ${bid.player === event.winner ? "bg-town" : "bg-verge"}`}
+              className={`flex justify-between gap-3 rounded-lg px-3 pt-1.5 pb-1 font-bold ${bid.player === event.winner ? "bg-town" : "bg-verge"}`}
             >
-              <span>{playerName(game, bid.player)}</span>
+              <span className="truncate">{playerName(game, bid.player)}</span>
               <span>{bid.amount ? formatMoney(bid.amount) : text.auction.pass}</span>
             </li>
           ))}
@@ -107,9 +107,9 @@ const ActorTag = ({
 }) => {
   const text = useText();
   return (
-    <span className="number-plate relative z-10 -mb-3 flex animate-rise items-center gap-1 pr-4 pl-2">
+    <span className="number-plate relative z-10 -mb-3 flex max-w-full animate-rise items-center gap-1 pr-4 pl-2">
       <VehiclePortrait vehicle={player.vehicle} className="size-11" />
-      <span className="pt-1 text-xl leading-none font-extrabold">
+      <span className="truncate pt-1 text-xl leading-tight font-extrabold">
         {isViewer ? text.lobby.you : player.name}
       </span>
     </span>

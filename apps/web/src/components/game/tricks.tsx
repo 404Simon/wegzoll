@@ -23,7 +23,7 @@ import { act, useGame, useMatch } from "~/match/store.ts";
 import { Button } from "../ui/button.tsx";
 import { Dialog } from "../ui/dialog.tsx";
 import { VehiclePortrait } from "../vehicle.tsx";
-import { PlaceTile } from "./places.tsx";
+import { PlaceTile, PlaceTiles } from "./places.tsx";
 
 export const TRICK_ICONS: Readonly<Record<Trick, LucideIcon>> = {
   shield: ShieldCheck,
@@ -98,7 +98,7 @@ const TargetPicker = ({
                 className="flex items-center gap-3 rounded-xl bg-verge px-3 py-1 text-left font-bold hover:bg-highway-soft"
               >
                 <VehiclePortrait vehicle={other.vehicle} />
-                <span className="grow">{other.name}</span>
+                <span className="min-w-0 grow">{other.name}</span>
                 <span className="text-sm font-medium text-gravel">
                   {tileName(text, tileAt(other.tile))}
                 </span>
@@ -131,11 +131,11 @@ const TargetPicker = ({
       return (
         <>
           <p className="pb-3 font-medium text-gravel">{text.tricks.chooseTile}</p>
-          <div className="grid grid-cols-3 gap-2">
+          <PlaceTiles>
             {ALL_TILES.filter((tile) => isAllowed({ tile })).map((tile) => (
               <PlaceTile key={tile} tile={tile} onSelect={() => void choose({ tile })} />
             ))}
-          </div>
+          </PlaceTiles>
         </>
       );
   }

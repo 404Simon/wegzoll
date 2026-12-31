@@ -64,7 +64,7 @@ const SpaceHero = ({ space }: { readonly space: Space }) => {
   const Icon = SPACE_ICONS[space.kind];
   return (
     <div className="flex h-40 items-end justify-between rounded-2xl bg-linear-to-b from-[#cfe6f1] to-[#eef5f3] p-3">
-      <p className="town-sign max-w-[60%] px-4 pt-3 pb-2 text-lg leading-tight font-extrabold">
+      <p className="town-sign max-w-3/5 min-w-min px-4 pt-3 pb-2 text-lg leading-tight font-extrabold">
         {tileName(text, space)}
       </p>
       <Icon className="m-3 size-24 self-center text-highway" strokeWidth={1.6} />

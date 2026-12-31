@@ -17,7 +17,7 @@ const Party = ({
 }) => {
   const player = findPlayer(game, id);
   return (
-    <span className="grid w-22 justify-items-center">
+    <span className="grid w-22 min-w-0 justify-items-center">
       {player ? (
         <VehiclePortrait vehicle={player.vehicle} className="size-14" />
       ) : (
@@ -39,15 +39,17 @@ export const MoneyFlow = ({
   readonly game: Game;
   readonly text: Dictionary;
 }) => (
-  <div className="flex animate-rise items-center justify-between gap-2">
-    <Party game={game} id={event.from} text={text} />
-    <span className="grid min-w-24 justify-items-center">
-      <Money amount={event.amount} className="pt-1 text-2xl font-extrabold" />
-      <ArrowRight className="size-7 text-highway" strokeWidth={3} />
-      <span className="max-w-36 text-center text-sm leading-tight font-semibold text-balance text-gravel">
-        {payReason(text, game, event)}
+  <div className="grid animate-rise gap-0.5">
+    <div className="flex items-center justify-between gap-2">
+      <Party game={game} id={event.from} text={text} />
+      <span className="grid shrink-0 justify-items-center">
+        <Money amount={event.amount} className="pt-1 text-2xl font-extrabold" />
+        <ArrowRight className="size-7 text-highway" strokeWidth={3} />
       </span>
-    </span>
-    <Party game={game} id={event.to} text={text} />
+      <Party game={game} id={event.to} text={text} />
+    </div>
+    <p className="text-center text-sm leading-tight font-semibold text-gravel">
+      {payReason(text, game, event)}
+    </p>
   </div>
 );

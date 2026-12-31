@@ -18,7 +18,7 @@ export const Dialog = ({ title, isOpen, onClose, children }: DialogProps) => {
         <Base.Backdrop className="fixed inset-0 z-40 bg-ink/55 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Base.Popup className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-paper shadow-2xl transition duration-300 data-ending-style:translate-y-full data-starting-style:translate-y-full sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:data-ending-style:-translate-y-[46%] sm:data-ending-style:opacity-0 sm:data-starting-style:-translate-y-[46%] sm:data-starting-style:opacity-0">
           <header className="flex items-center justify-between gap-4 px-5 pt-4 pb-2">
-            <Base.Title className="pt-1 text-xl font-extrabold">{title}</Base.Title>
+            <Base.Title className="min-w-0 pt-1 text-xl font-extrabold">{title}</Base.Title>
             <Base.Close
               aria-label={text.close}
               className="grid size-10 place-items-center rounded-full bg-verge hover:bg-kerb"

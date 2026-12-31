@@ -26,7 +26,7 @@ const PrivateDock = () => {
   if (!me) return null;
   const incoming = game.trades.filter((trade) => trade.to === me.id);
   return (
-    <aside className="absolute top-20 right-4 bottom-4 flex w-88 flex-col gap-3">
+    <aside className="absolute top-18 right-2 bottom-2 flex w-92 flex-col gap-3 overflow-y-auto p-2">
       <section className="shrink-0 rounded-3xl bg-paper p-4 shadow-card">
         <TurnPanel />
       </section>
@@ -36,7 +36,7 @@ const PrivateDock = () => {
         </section>
       )}
       {!isTrading && incoming.map((trade) => <TradeOffer key={trade.id} trade={trade} me={me} />)}
-      <section className="min-h-0 overflow-y-auto rounded-3xl bg-paper p-4 shadow-card">
+      <section className="min-h-36 overflow-y-auto rounded-3xl bg-paper p-4 shadow-card">
         <header className="flex items-center justify-between pb-3">
           <h2 className="pt-1 text-lg font-extrabold">{text.tabs.places}</h2>
           {game.phase._tag !== "Over" && !me.bankrupt && (

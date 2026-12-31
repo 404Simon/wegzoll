@@ -124,7 +124,7 @@ export const DeedHero = ({ tile }: { readonly tile: number }) => {
       style={{ background: `linear-gradient(180deg, #cfe6f1 0%, #eef5f3 62%, ${color} 62.5%)` }}
     >
       <PlacePortrait tile={tile} className="absolute top-1 right-1 h-36 w-40 drop-shadow-lg" />
-      <div className="town-sign relative m-3 max-w-[60%] px-4 pt-3 pb-2">
+      <div className="town-sign relative m-3 max-w-3/5 min-w-min px-4 pt-3 pb-2">
         <p className="text-lg leading-tight font-extrabold text-balance">{property.name}</p>
         <p className="pt-0.5 text-sm leading-tight font-semibold">{property.place}</p>
       </div>

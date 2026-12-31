@@ -32,7 +32,9 @@ const Invite = () => {
       <div className="grid min-w-48 grow basis-0 gap-2.5">
         <h2 className="text-2xl leading-none font-extrabold">{text.lobby.invite}</h2>
         <p className="leading-snug font-medium text-white/85">{text.lobby.inviteText}</p>
-        <p className="text-3xl leading-none font-extrabold tracking-[0.12em] select-all">{code}</p>
+        <p className="text-2xl leading-none font-extrabold tracking-[0.12em] whitespace-nowrap select-all">
+          {code}
+        </p>
         <div className="flex gap-2">
           {"clipboard" in navigator && (
             <Button size="small" onClick={() => void copy()}>
@@ -123,7 +125,7 @@ const VehiclePicker = () => {
   return (
     <section>
       <h2 className="pb-2 text-lg font-extrabold">{text.lobby.chooseVehicle}</h2>
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2">
         {Vehicle.literals.map((vehicle) => {
           const isTaken = vehicle !== mine && seats.some((seat) => seat.vehicle === vehicle);
           return (

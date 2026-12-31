@@ -15,7 +15,7 @@ const Badge = ({
   readonly icon: LucideIcon;
   readonly children: string;
 }) => (
-  <span className="flex items-center gap-1 rounded bg-halt px-1 pt-0.5 text-[11px] font-bold text-white">
+  <span className="flex items-center gap-1 rounded bg-halt whitespace-nowrap px-1 pt-0.5 text-[11px] font-bold text-white">
     <Icon className="-mt-0.5 size-3" />
     {children}
   </span>
@@ -41,7 +41,7 @@ const PlayerRow = ({ player }: { readonly player: Player }) => {
           isActive={game.turn.player === player.id && game.phase._tag !== "Over"}
           isFaded={player.bankrupt || (!isOnline && player.id !== me)}
           detail={
-            <span className="flex items-center gap-1.5">
+            <span className="flex flex-wrap items-center gap-1.5">
               {isDrivenByBot && <Bot className="size-3.5" aria-label={text.lobby.bot} />}
               {player.jam > 0 && <Badge icon={Siren}>{text.tiles.jam.name}</Badge>}
               {player.sitsOut && <Badge icon={Armchair}>{text.game.sitsOut}</Badge>}

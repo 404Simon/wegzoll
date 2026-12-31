@@ -68,10 +68,10 @@ export const SteerOptions = ({
           type="button"
           disabled={!onSteer}
           onClick={() => onSteer?.(tile)}
-          className="flex min-h-14 items-center justify-between gap-3 rounded-xl bg-highway px-4 text-left text-lg font-bold text-white shadow-[inset_0_0_0_3px_var(--color-highway),inset_0_0_0_4.5px_white] enabled:hover:brightness-110"
+          className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-highway px-4 py-2.5 text-left leading-tight text-lg font-bold text-white shadow-[inset_0_0_0_3px_var(--color-highway),inset_0_0_0_4.5px_white] enabled:hover:brightness-110"
         >
           <span className="pt-0.5">{placeName(text, tile)}</span>
-          <span className="shrink-0 rounded-lg bg-white px-2 pt-1 pb-0.5 text-sm text-ink empty:hidden">
+          <span className="rounded-lg bg-white px-2 pt-1 pb-0.5 text-sm text-ink empty:hidden">
             <SteerHint tile={tile} />
           </span>
         </button>

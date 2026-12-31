@@ -2,6 +2,7 @@ import type { CardId, Deck, Game, GameEvent, Player } from "@wegzoll/contracts";
 import { cardBalance, CARDS, findPlayer } from "@wegzoll/game";
 import {
   Cigarette,
+  FlameKindling,
   type LucideIcon,
   Presentation,
   Printer,
@@ -91,6 +92,7 @@ const ARTWORKS: Partial<Record<CardId, Artwork>> = {
   "postcard-note-joni": { icon: Presentation, tone: "bg-highway" },
   "postcard-note-steppi": { icon: Printer, tone: "bg-go" },
   "postcard-note-cardano": { icon: TrendingDown, tone: "bg-halt" },
+  "postcard-note-plastic": { icon: FlameKindling, tone: "bg-town-deep" },
 };
 
 const Picture = ({ card, className }: { readonly card: CardId; readonly className: string }) => {

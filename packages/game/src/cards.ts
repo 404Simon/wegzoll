@@ -54,6 +54,7 @@ export const CARDS: Record<CardId, CardEffect> = {
   "postcard-note-joni": { kind: "cash", amount: -60 },
   "postcard-note-steppi": { kind: "cash", amount: 80 },
   "postcard-note-cardano": { kind: "cash", amount: -120 },
+  "postcard-note-plastic": { kind: "cash", amount: -100 },
 };
 
 export const cardsOf = (deck: Deck): Array<CardId> =>

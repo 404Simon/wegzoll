@@ -104,6 +104,7 @@ export const CardId = Schema.Literals([
   "postcard-note-joni",
   "postcard-note-steppi",
   "postcard-note-cardano",
+  "postcard-note-plastic",
 ]);
 export type CardId = typeof CardId.Type;
 

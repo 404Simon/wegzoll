@@ -482,6 +482,8 @@ export const en = {
       "Steppi: You still had copy money open at uni! I invested it, and now you get it back in dividends. Collect 80.",
     "postcard-note-cardano":
       "Your crypto exchange: You traded Cardano with leverage. The leverage worked, just in the other direction. Pay another 120.",
+    "postcard-note-plastic":
+      'The environmental office: We saw your YouTube video. "Des isch plaschtig, des brennt" (it\'s plastic, it burns) is a confession, not a barbecue tip. Pay 100.',
   },
   tiles: {
     start: { name: "Start", text: "Collect 200 every time you pass." },

@@ -482,6 +482,8 @@ export const de: Dictionary = {
       "Steppi: Du hast noch Kopiergeld von der Uni offen! Ich hab es angelegt, du bekommst es jetzt in Dividenden zurück. Du bekommst 80.",
     "postcard-note-cardano":
       "Deine Kryptobörse: Du hast Cardano gehebelt getradet. Der Hebel hat funktioniert, nur in die andere Richtung. Zahl 120 nach.",
+    "postcard-note-plastic":
+      'Das Umweltamt: Wir haben dein YouTube-Video gesehen. "Des isch plaschtig, des brennt" ist ein Geständnis, kein Grilltipp. Zahl 100.',
   },
   tiles: {
     start: { name: "Start", text: "Jedes Mal beim Überfahren gibt es 200." },

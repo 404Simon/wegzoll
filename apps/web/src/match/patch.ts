@@ -20,6 +20,9 @@ const withDeed = (game: Game, tile: number, change: Partial<Deed>): Game => ({
 const earn = (game: Game, id: PlayerId | null, amount: number): Game =>
   withPlayer(game, id, (player) => ({ cash: player.cash + amount }));
 
+export const destinationOf = ({ from, steps }: Extract<GameEvent, { _tag: "Drove" }>): number =>
+  (from + steps + BOARD_SIZE) % BOARD_SIZE;
+
 export const patchGame = (game: Game, event: GameEvent): Game => {
   switch (event._tag) {
     case "TurnStarted":
@@ -32,9 +35,7 @@ export const patchGame = (game: Game, event: GameEvent): Game => {
     case "Rolled":
       return { ...game, turn: { ...game.turn, dice: event.dice } };
     case "Drove":
-      return withPlayer(game, event.player, () => ({
-        tile: (event.from + event.steps + BOARD_SIZE) % BOARD_SIZE,
-      }));
+      return withPlayer(game, event.player, () => ({ tile: destinationOf(event) }));
     case "Towed":
       return withPlayer(game, event.player, () => ({ tile: JAM_TILE, jam: 1 }));
     case "Swapped":

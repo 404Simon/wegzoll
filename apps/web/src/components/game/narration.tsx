@@ -2,7 +2,8 @@ import type { Game, GameEvent, TurboFace } from "@wegzoll/contracts";
 import { findPlayer } from "@wegzoll/game";
 import { Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, type LucideIcon } from "lucide-react";
 import { type Dictionary, useText } from "~/i18n/index.ts";
-import { describeEvent, placeName } from "~/match/names.ts";
+import { formatMoney } from "~/lib/money.ts";
+import { describeEvent, placeName, playerName } from "~/match/names.ts";
 import { useGame, useMatch } from "~/match/store.ts";
 import { Countdown } from "../countdown.tsx";
 import { VehiclePortrait } from "../vehicle.tsx";
@@ -39,8 +40,11 @@ const RollResult = ({
 
 const describeWait = (text: Dictionary, game: Game): string => {
   const { phase, turn } = game;
-  const name = findPlayer(game, turn.player)?.name ?? "";
+  const driver = findPlayer(game, turn.player);
+  const name = driver?.name ?? "";
   switch (phase._tag) {
+    case "Roll":
+      return driver?.jam ? text.waiting.jam(name) : text.waiting.roll(name);
     case "Steer":
       return text.waiting.steer(name);
     case "Chai":
@@ -49,6 +53,12 @@ const describeWait = (text: Dictionary, game: Game): string => {
       return text.waiting.buy(name, placeName(text, phase.tile));
     case "Manage":
       return text.waiting.manage(name);
+    case "Debt": {
+      const [debt] = game.debts;
+      if (!debt) return text.game.turnOf(name);
+      const creditor = findPlayer(game, debt.creditor)?.name ?? text.game.bank;
+      return text.debt.owes(playerName(game, debt.debtor), creditor, formatMoney(debt.amount));
+    }
     default:
       return text.game.turnOf(name);
   }
@@ -64,34 +74,44 @@ const subjectOf = (event: GameEvent | undefined, game: Game) => {
   return findPlayer(game, id);
 };
 
-export const Narration = () => {
+export const Announcement = () => {
   const game = useGame();
   const text = useText();
   const current = useMatch((state) => state.current);
-  const isSettled = useMatch((state) => state.isSettled);
   const event = current?.event;
   const subject = subjectOf(event, game);
   if (!subject) return null;
   if (event?._tag === "Paid") {
     return <MoneyFlow key={current?.id} event={event} game={game} text={text} />;
   }
+  if (event?._tag === "Rolled") {
+    return (
+      <div>
+        <p className="pt-1 text-lg leading-tight font-extrabold">{text.game.rolls(subject.name)}</p>
+        <RollResult key={current?.id} dice={event.dice} turbo={event.turbo} />
+      </div>
+    );
+  }
   const line = event ? narrate(text, game, event) : describeWait(text, game);
+  return (
+    <p className="pt-1 text-lg leading-tight font-extrabold text-balance">
+      {line ?? text.game.turnOf(subject.name)}
+    </p>
+  );
+};
+
+export const Narration = () => {
+  const game = useGame();
+  const event = useMatch((state) => state.current?.event);
+  const isSettled = useMatch((state) => state.isSettled);
+  const subject = subjectOf(event, game);
+  if (!subject) return null;
+  if (event?._tag === "Paid") return <Announcement />;
   return (
     <div className="flex min-h-18 items-center gap-3" aria-live="polite">
       <VehiclePortrait vehicle={subject.vehicle} className="size-16" />
       <div className="min-w-0 grow">
-        {event?._tag === "Rolled" ? (
-          <>
-            <p className="pt-1 text-lg leading-tight font-extrabold">
-              {text.game.rolls(subject.name)}
-            </p>
-            <RollResult key={current?.id} dice={event.dice} turbo={event.turbo} />
-          </>
-        ) : (
-          <p className="pt-1 text-lg leading-tight font-extrabold text-balance">
-            {line ?? text.game.turnOf(subject.name)}
-          </p>
-        )}
+        <Announcement />
       </div>
       {isSettled && <Countdown deadline={game.deadline} total={phaseSeconds(game)} />}
     </div>

@@ -1,7 +1,8 @@
 import type { Game, GameEvent, PlayerId } from "@wegzoll/contracts";
-import { BOARD_SIZE, type BoardTile, HOTEL, isProperty, JAM_TILE, tileAt } from "@wegzoll/game";
+import { type BoardTile, HOTEL, isProperty, JAM_TILE, tileAt } from "@wegzoll/game";
 import type { Dictionary } from "~/i18n/index.ts";
 import { formatMoney } from "~/lib/money.ts";
+import { destinationOf } from "./patch.ts";
 
 export const tileName = (text: Dictionary, tile: BoardTile): string => {
   if (isProperty(tile)) return tile.name;
@@ -35,7 +36,7 @@ export const describeEvent = (
     case "Rolled":
       return text.log.rolled(name(event.player), event.dice.join(" + "));
     case "Drove": {
-      const tile = (event.from + event.steps + BOARD_SIZE) % BOARD_SIZE;
+      const tile = destinationOf(event);
       return tile === JAM_TILE
         ? text.log.passedJam(name(event.player))
         : text.log.drove(name(event.player), place(tile));

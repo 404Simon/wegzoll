@@ -261,7 +261,7 @@ const PropertyDetails = ({
   );
 };
 
-const describeTile = (
+export const describeTile = (
   text: Dictionary,
   board: Exclude<BoardTile, Property>,
   pot: number,

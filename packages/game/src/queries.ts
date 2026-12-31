@@ -62,7 +62,9 @@ export const nextTileAfter = (tiles: ReadonlyArray<number>, from: number): numbe
 export const stepsBetween = (from: number, to: number): number =>
   (to - from + BOARD_SIZE) % BOARD_SIZE || BOARD_SIZE;
 
-export const tollFor = (game: Game, tile: number, diceTotal: number): number => {
+export const diceTotal = ({ turn }: Game): number => (turn.dice ? turn.dice[0] + turn.dice[1] : 7);
+
+export const tollFor = (game: Game, tile: number, pips: number): number => {
   const property = propertyAt(tile);
   const deed = deedAt(game, tile);
   if (!property || !deed?.owner || deed.mortgaged) return 0;
@@ -74,7 +76,7 @@ export const tollFor = (game: Game, tile: number, diceTotal: number): number => 
       case "station":
         return 25 * 2 ** (countOwned(STATION_TILES) - 1);
       case "utility":
-        return diceTotal * (countOwned(UTILITY_TILES) === 2 ? 10 : 4);
+        return pips * (countOwned(UTILITY_TILES) === 2 ? 10 : 4);
       case "street": {
         const toll = property.tolls[deed.level] ?? 0;
         return deed.level === 0 && controlsRegion(game, owner, property.region) ? toll * 2 : toll;
@@ -90,10 +92,10 @@ export const tollFor = (game: Game, tile: number, diceTotal: number): number => 
 export const tollDue = (game: Game, visitor: Player, rule: TollRule): number => {
   const owner = ownerOf(game, visitor.tile);
   if (!owner || owner === visitor.id) return 0;
-  const diceTotal = game.turn.dice ? game.turn.dice[0] + game.turn.dice[1] : 7;
-  const toll = tollFor(game, visitor.tile, diceTotal);
+  const pips = diceTotal(game);
+  const toll = tollFor(game, visitor.tile, pips);
   if (toll === 0) return 0;
-  if (rule === "tenfold") return Math.round(diceTotal * 10 * game.tollFactor);
+  if (rule === "tenfold") return Math.round(pips * 10 * game.tollFactor);
   return rule === "double" ? toll * 2 : toll;
 };
 

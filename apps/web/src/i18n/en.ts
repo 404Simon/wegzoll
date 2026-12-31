@@ -298,6 +298,8 @@ export const en = {
   },
   manage: { title: "Anything else?", build: "You can build here" },
   waiting: {
+    roll: (name: string) => `${name} is about to roll`,
+    jam: (name: string) => `${name} is stuck in traffic`,
     steer: (name: string) => `${name} is picking a stop`,
     chai: (name: string) => `${name} has been offered chai`,
     buy: (name: string, place: string) => `${name} is thinking about buying ${place}`,
@@ -306,7 +308,7 @@ export const en = {
   payReasons,
   debt: {
     title: (creditor: string, amount: string) => `You owe ${creditor} ${amount}`,
-    owes: (name: string, amount: string) => `${name} owes ${amount}`,
+    owes: (name: string, creditor: string, amount: string) => `${name} owes ${creditor} ${amount}`,
     missing: (amount: string) => `${amount} missing`,
     text: "Tap a place to turn it into cash",
     giveUp: "Declare bankruptcy",
@@ -326,6 +328,7 @@ export const en = {
     buildCost: "Building",
     mortgageValue: "Mortgage",
     owner: "Owner",
+    ownedBy: (name: string) => `Belongs to ${name}`,
     unowned: "Unowned",
     build: (price: string) => `Build for ${price}`,
     demolish: (price: string) => `Sell building for ${price}`,

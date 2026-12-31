@@ -155,7 +155,7 @@ export const Controller = () => {
           <>
             <BoardScene insets={ABOVE_PANEL} />
             <section className="absolute inset-x-3 bottom-3 mx-auto max-w-lg rounded-3xl bg-paper p-4 shadow-card">
-              <TurnPanel />
+              <TurnPanel isCompact />
             </section>
           </>
         ) : (

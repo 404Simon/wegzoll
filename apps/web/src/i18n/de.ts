@@ -257,6 +257,8 @@ export const de: Dictionary = {
   },
   manage: { title: "Noch was vor?", build: "Hier kannst du bauen" },
   waiting: {
+    roll: (name) => `${name} würfelt gleich`,
+    jam: (name) => `${name} steckt im Stau`,
     steer: (name) => `${name} sucht sich ein Ziel aus`,
     chai: (name) => `${name} bekommt einen Chai angeboten`,
     buy: (name, place) => `${name} überlegt, ${place} zu kaufen`,
@@ -276,7 +278,7 @@ export const de: Dictionary = {
   },
   debt: {
     title: (creditor, amount) => `Du schuldest ${creditor} ${amount}`,
-    owes: (name, amount) => `${name} schuldet ${amount}`,
+    owes: (name, creditor, amount) => `${name} schuldet ${creditor} ${amount}`,
     missing: (amount) => `Es fehlen ${amount}`,
     text: "Tipp auf einen Ort, um ihn zu Geld zu machen",
     giveUp: "Bankrott erklären",
@@ -295,6 +297,7 @@ export const de: Dictionary = {
     buildCost: "Gebäude",
     mortgageValue: "Hypothek",
     owner: "Gehört",
+    ownedBy: (name) => `Gehört ${name}`,
     unowned: "Noch frei",
     build: (price) => `Für ${price} bauen`,
     demolish: (price) => `Gebäude für ${price} verkaufen`,

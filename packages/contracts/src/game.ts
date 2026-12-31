@@ -31,7 +31,7 @@ export type Mode = typeof Mode.Type;
 export const Settings = Schema.Struct({
   mode: Mode,
   startingCash: Schema.Literals([1000, 1500, 2000]),
-  turnSeconds: Schema.Literals([0, 20, 45, 90]),
+  turnSeconds: Schema.Literals([0, 20, 45, 60, 90, 120, 180]),
   auctions: Schema.Boolean,
   restStopPot: Schema.Boolean,
   doubleStart: Schema.Boolean,

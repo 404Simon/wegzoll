@@ -85,10 +85,12 @@ export const SettingsForm = ({ settings, isDisabled = false, onChange }: Setting
       <Choice
         label={text.settings.turnTimer}
         value={settings.turnSeconds}
-        options={(isExpress ? ([20, 45] as const) : ([0, 45, 90] as const)).map((value) => ({
-          value,
-          label: value === 0 ? text.settings.off : text.settings.seconds(value),
-        }))}
+        options={(isExpress ? ([20, 45, 60] as const) : ([0, 45, 90, 120, 180] as const)).map(
+          (value) => ({
+            value,
+            label: value === 0 ? text.settings.off : text.settings.seconds(value),
+          }),
+        )}
         isDisabled={isDisabled}
         onChange={(turnSeconds) => onChange({ ...settings, turnSeconds })}
       />

@@ -61,6 +61,8 @@ Players must use HTTPS. The compose file sets `SECURE_COOKIES`, so browsers don'
 docker compose pull && docker compose up -d
 ```
 
+From a checkout of this repository, `just deploy <host>` does the same over SSH. It expects the folder at `~/deployments/wegzoll` on the server.
+
 `latest` is the newest commit on `main` that passed the tests. Each build also has a tag with its commit, such as `sha-8e39df4`, which you can use to pin a version. Running matches resume after the restart.
 
 ## Back up

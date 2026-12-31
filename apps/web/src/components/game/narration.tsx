@@ -47,6 +47,8 @@ const describeWait = (text: Dictionary, game: Game): string => {
       return driver?.jam ? text.waiting.jam(name) : text.waiting.roll(name);
     case "Steer":
       return text.waiting.steer(name);
+    case "Card":
+      return text.waiting.card(name);
     case "Chai":
       return text.waiting.chai(name);
     case "Buy":
@@ -65,7 +67,7 @@ const describeWait = (text: Dictionary, game: Game): string => {
 };
 
 const narrate = (text: Dictionary, game: Game, event: GameEvent): string | undefined =>
-  event._tag === "CardDrawn"
+  event._tag === "CardDrawn" || event._tag === "CardAnswered"
     ? text.log.drewCard(findPlayer(game, event.player)?.name ?? "", text.decks[event.deck])
     : describeEvent(text, game, event);
 

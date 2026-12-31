@@ -1,4 +1,4 @@
-import type { Headline, HeadlineKind, PlayerId, Region } from "@wegzoll/contracts";
+import type { Headline, HeadlineKind, Phase, PlayerId, Region } from "@wegzoll/contracts";
 import { type Context, enter, playerIn } from "./draft.ts";
 import { isDecided, receive, settleNextDebt } from "./money.ts";
 import { drawTrick, drive, nextUnownedStreet } from "./movement.ts";
@@ -23,8 +23,10 @@ const TOLL_STAGES = [
 const canBuildAnything = (ctx: Context, id: PlayerId): boolean =>
   tilesOwnedBy(ctx.game, id).some((tile) => !buildError(ctx.game, playerIn(ctx.game, id), tile));
 
+const QUESTIONS: ReadonlySet<Phase["_tag"]> = new Set(["Buy", "Card", "Chai"]);
+
 const isWaitingForAnswer = ({ game, deadlineStale }: Context): boolean =>
-  (game.phase._tag === "Buy" || game.phase._tag === "Chai") && deadlineStale;
+  QUESTIONS.has(game.phase._tag) && deadlineStale;
 
 export const progress = (ctx: Context): void => {
   const { game } = ctx;

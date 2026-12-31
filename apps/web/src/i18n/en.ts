@@ -297,7 +297,27 @@ export const en = {
     express: "Then on to the next free place",
   },
   manage: { title: "Anything else?", build: "You can build here" },
+  card: {
+    address: "On the road",
+    answers: {
+      pay: (amount: string) => `Pay ${amount}`,
+      collect: (amount: string) => `Collect ${amount}`,
+      nothing: () => "Nothing to pay",
+      drive: () => "Drive there",
+      jam: () => "Off to the jam",
+      keep: () => "Keep the card",
+    },
+    stamps: {
+      pay: "Paid",
+      collect: "Collected",
+      nothing: "Lucky",
+      drive: "On the way",
+      jam: "Jammed",
+      keep: "Kept",
+    },
+  },
   waiting: {
+    card: (name: string) => `${name} is reading a card`,
     roll: (name: string) => `${name} is about to roll`,
     jam: (name: string) => `${name} is stuck in traffic`,
     steer: (name: string) => `${name} is picking a stop`,

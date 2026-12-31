@@ -1,5 +1,6 @@
 import {
   type Action,
+  type CardId,
   type Game,
   Game as GameSchema,
   type PlayerId,
@@ -23,6 +24,13 @@ import {
   withTrick,
 } from "./testkit.ts";
 import { eventsFor, viewFor } from "./view.ts";
+
+const POSTCARD_TILE = 2;
+
+const drawing = (card: CardId, game = newGame()): Game => {
+  if (!game.secrets) throw new Error("A redacted game cannot be played");
+  return driveTo({ ...game, secrets: { ...game.secrets, postcard: [card] } }, POSTCARD_TILE);
+};
 
 const current = (game: Game) => game.turn.player;
 const rivalOf = (game: Game) => {
@@ -429,5 +437,50 @@ describe("pausing", () => {
     const resumed = resumeGame(paused, 65_000);
     expect(resumed.endsAt).toBe((game.endsAt ?? 0) + 60_000);
     expect(resumed.deadline).toBe((game.deadline ?? 0) + 60_000);
+  });
+});
+
+describe("cards", () => {
+  it("wait until whoever drew them pays", () => {
+    const drawn = drawing("postcard-note-cardano");
+    expect(drawn.phase).toEqual({ _tag: "Card", deck: "postcard", card: "postcard-note-cardano" });
+    expect(cashOf(drawn, current(drawn))).toBe(1500);
+    const paid = act(drawn, current(drawn), { _tag: "AnswerCard" });
+    expect(cashOf(paid, current(drawn))).toBe(1380);
+    expect(paid.phase._tag).toBe("Manage");
+  });
+
+  it("wait until whoever drew them collects", () => {
+    const drawn = drawing("postcard-note-steppi");
+    const collected = act(drawn, current(drawn), { _tag: "AnswerCard" });
+    expect(cashOf(collected, current(drawn))).toBe(1580);
+  });
+
+  it("send the driver on only after the answer", () => {
+    const drawn = drawing("postcard-doener");
+    expect(findPlayer(drawn, current(drawn))?.tile).toBe(POSTCARD_TILE);
+    const driven = act(drawn, current(drawn), { _tag: "AnswerCard" });
+    expect(findPlayer(driven, current(drawn))?.tile).toBe(11);
+    expect(["Buy", "Chai"]).toContain(driven.phase._tag);
+  });
+
+  it("can only be answered by whoever drew them", () => {
+    const drawn = drawing("postcard-note-ash");
+    expect(errorOf(drawn, rivalOf(drawn), { _tag: "AnswerCard" })).toBe("not-your-turn");
+    expect(errorOf(newGame(), current(newGame()), { _tag: "AnswerCard" })).toBe("wrong-phase");
+  });
+
+  it("are answered when time runs out", () => {
+    const drawn = drawing("postcard-note-ash", newGame({ ...CLASSIC, turnSeconds: 45 }));
+    const { game } = applyTimeout(drawn, drawn.deadline ?? 0);
+    expect(cashOf(game, current(drawn))).toBe(1410);
+  });
+
+  it("ask for money that is missing", () => {
+    const drawn = drawing("postcard-leak-lawyer");
+    const broke = withPlayer(drawn, current(drawn), { cash: 40 });
+    const asked = act(broke, current(drawn), { _tag: "AnswerCard" });
+    expect(asked.phase._tag).toBe("Debt");
+    expect(asked.debts[0]?.amount).toBe(150);
   });
 });

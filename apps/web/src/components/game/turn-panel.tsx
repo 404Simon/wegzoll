@@ -28,6 +28,7 @@ import { Button, ConsequenceButton } from "../ui/button.tsx";
 import { VehiclePortrait } from "../vehicle.tsx";
 import { AmountInput } from "./amount-input.tsx";
 import { DeedHero } from "./deed.tsx";
+import { CardAnswer } from "./drawn-card.tsx";
 import { Narration } from "./narration.tsx";
 import { phaseSeconds } from "./phase-seconds.ts";
 import { PlaceTile } from "./places.tsx";
@@ -110,6 +111,16 @@ const SteerStep = ({ phase }: { readonly phase: PhaseOf<"Steer"> }) => {
     <>
       <Heading title={text.steer.title} />
       <SteerOptions tiles={phase.tiles} onSteer={(tile) => void act({ _tag: "Steer", tile })} />
+    </>
+  );
+};
+
+const CardStep = ({ phase, me }: { readonly phase: PhaseOf<"Card">; readonly me: Player }) => {
+  const text = useText();
+  return (
+    <>
+      <Heading title={text.decks[phase.deck]} />
+      <CardAnswer card={phase.card} player={me} />
     </>
   );
 };
@@ -429,6 +440,8 @@ export const TurnPanel = ({ isCompact = false }: { readonly isCompact?: boolean 
         return isMyTurn ? <RollStep me={me} /> : narration;
       case "Steer":
         return isMyTurn ? <SteerStep phase={phase} /> : narration;
+      case "Card":
+        return isMyTurn ? <CardStep phase={phase} me={me} /> : narration;
       case "Chai":
         return isMyTurn ? <ChaiStep phase={phase} me={me} /> : narration;
       case "Buy":

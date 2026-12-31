@@ -1,7 +1,6 @@
-import type { Deck, Incident, PlayerId, TollRule, Trick } from "@wegzoll/contracts";
+import type { CardId, Deck, Incident, PlayerId, TollRule, Trick } from "@wegzoll/contracts";
 import {
   BOARD_SIZE,
-  HOTEL,
   JAM_TILE,
   propertyAt,
   START_SALARY,
@@ -9,7 +8,7 @@ import {
   tileAt,
   UTILITY_TILES,
 } from "./board.ts";
-import { CARDS } from "./cards.ts";
+import { cardBalance, CARDS } from "./cards.ts";
 import { type Context, enter, playerIn } from "./draft.ts";
 import { INCIDENT_SPOTS, INCIDENTS } from "./incidents.ts";
 import { charge, receive } from "./money.ts";
@@ -17,11 +16,9 @@ import {
   activePlayers,
   deedAt,
   isExpress,
-  levelOf,
   MAX_TRICKS,
   nextTileAfter,
   stepsBetween,
-  tilesOwnedBy,
   tollDue,
 } from "./queries.ts";
 import { pick, randomInt } from "./random.ts";
@@ -200,6 +197,12 @@ const drawCard = (ctx: Context, id: PlayerId, deck: Deck): void => {
   if (!card) throw new Error(`The ${deck} deck is empty`);
   game.secrets?.[deck].push(card);
   ctx.events.push({ _tag: "CardDrawn", player: id, deck, card });
+  enter(ctx, { _tag: "Card", deck, card });
+};
+
+export const answerCard = (ctx: Context, id: PlayerId, deck: Deck, card: CardId): void => {
+  const { game } = ctx;
+  ctx.events.push({ _tag: "CardAnswered", player: id, deck, card });
   const player = playerIn(game, id);
   const effect = CARDS[card];
   switch (effect.kind) {
@@ -232,13 +235,9 @@ const drawCard = (ctx: Context, id: PlayerId, deck: Deck): void => {
     case "pass":
       player.passes += 1;
       return;
-    case "repairs": {
-      const cost = tilesOwnedBy(game, id)
-        .map((tile) => levelOf(game, tile))
-        .reduce((sum, level) => sum + (level === HOTEL ? effect.hotel : level * effect.house), 0);
-      charge(ctx, id, null, cost, "card");
+    case "repairs":
+      charge(ctx, id, null, -cardBalance(game, id, card), "card");
       return;
-    }
   }
 };
 

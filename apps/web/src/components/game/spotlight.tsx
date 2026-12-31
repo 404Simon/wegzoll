@@ -1,22 +1,6 @@
-import type { CardId, Game, GameEvent, Player, PlayerId } from "@wegzoll/contracts";
+import type { Game, GameEvent, Player, PlayerId } from "@wegzoll/contracts";
 import { findPlayer, propertyAt } from "@wegzoll/game";
-import {
-  Armchair,
-  Cigarette,
-  type LucideIcon,
-  Megaphone,
-  MoonStar,
-  Presentation,
-  Printer,
-  Radio,
-  ServerCrash,
-  ShieldCheck,
-  Siren,
-  Stamp,
-  Timer,
-  TrendingDown,
-  Wrench,
-} from "lucide-react";
+import { Armchair, Megaphone, MoonStar, ShieldCheck, Siren, Timer, Wrench } from "lucide-react";
 import type { ReactNode } from "react";
 import { type Dictionary, useText } from "~/i18n/index.ts";
 import { formatMoney } from "~/lib/money.ts";
@@ -25,6 +9,7 @@ import { headlineText, placeName, playerName } from "~/match/names.ts";
 import { useMatch, useMe } from "~/match/store.ts";
 import { VehiclePortrait } from "../vehicle.tsx";
 import { PlacePortrait } from "./deed.tsx";
+import { drawnCard, DrawnCard } from "./drawn-card.tsx";
 import { TRICK_ICONS } from "./tricks.tsx";
 
 const Sign = ({
@@ -48,68 +33,6 @@ const Sign = ({
     </span>
   </div>
 );
-
-const RadioCard = ({ text, body }: { readonly text: Dictionary; readonly body: string }) => (
-  <div className="w-88 max-w-full animate-flip rounded-2xl bg-asphalt p-5 pt-6 text-white shadow-2xl ring-4 ring-white">
-    <div className="flex items-center justify-between border-b-2 border-white/20 pb-3">
-      <span className="flex items-center gap-2 pt-0.5 font-bold text-town">
-        <Radio className="-mt-1 size-6" />
-        {text.decks.radio}
-      </span>
-      <span className="rounded bg-town px-2 pt-1 text-sm font-extrabold text-ink">98.7</span>
-    </div>
-    <p className="min-h-28 pt-4 text-2xl leading-snug font-bold text-balance">{body}</p>
-  </div>
-);
-
-interface Letterhead {
-  readonly icon: LucideIcon;
-  readonly tone: string;
-}
-
-const LEAK: Letterhead = { icon: ServerCrash, tone: "bg-halt" };
-
-const LETTERHEADS: Partial<Record<CardId, Letterhead>> = {
-  "postcard-leak-diary": LEAK,
-  "postcard-leak-dentist": LEAK,
-  "postcard-leak-password": LEAK,
-  "postcard-leak-bowling": LEAK,
-  "postcard-leak-lawyer": LEAK,
-  "postcard-note-ash": { icon: Cigarette, tone: "bg-asphalt" },
-  "postcard-note-joni": { icon: Presentation, tone: "bg-highway" },
-  "postcard-note-steppi": { icon: Printer, tone: "bg-go" },
-  "postcard-note-cardano": { icon: TrendingDown, tone: "bg-halt" },
-};
-
-const Postcard = ({ text, card }: { readonly text: Dictionary; readonly card: CardId }) => {
-  const letterhead = LETTERHEADS[card];
-  return (
-    <div className="flex w-md max-w-full animate-flip rounded-md bg-white p-2.5 shadow-2xl">
-      <div
-        className={`grid shrink-0 place-items-center overflow-hidden rounded-sm ${letterhead ? `w-1/4 p-3 text-white ${letterhead.tone}` : "w-2/5 bg-linear-to-b from-[#8fcbe8] to-[#a9cf7a]"}`}
-      >
-        {letterhead ? (
-          <letterhead.icon className="w-full max-w-20" size="100%" strokeWidth={1.6} />
-        ) : (
-          <PlacePortrait tile={13} className="w-full scale-110" />
-        )}
-      </div>
-      <div className="flex grow flex-col pt-4 pr-2 pb-2 pl-4">
-        <div className="flex items-start justify-between pb-3 text-sm font-bold text-gravel">
-          {text.decks.postcard}
-          <span className="grid size-11 -translate-y-1 rotate-6 place-items-center border-2 border-dashed border-halt text-halt">
-            <Stamp className="size-6" />
-          </span>
-        </div>
-        <p
-          className={`leading-snug font-bold ${letterhead ? "text-[17px] text-pretty" : "text-xl text-balance"}`}
-        >
-          {text.cards[card]}
-        </p>
-      </div>
-    </div>
-  );
-};
 
 const IncidentPoster = ({
   event,
@@ -191,12 +114,6 @@ const spotlightFor = (
   viewer: PlayerId | null,
 ): ReactNode => {
   switch (event._tag) {
-    case "CardDrawn":
-      return event.deck === "radio" ? (
-        <RadioCard text={text} body={text.cards[event.card]} />
-      ) : (
-        <Postcard text={text} card={event.card} />
-      );
     case "IncidentHappened":
       return <IncidentPoster event={event} text={text} />;
     case "AuctionEnded":
@@ -241,20 +158,27 @@ const spotlightFor = (
 };
 
 export const Spotlight = () => {
-  const current = useMatch((state) => state.current);
-  const game = useMatch((state) => state.game);
+  const { current, game, isSettled } = useMatch();
   const me = useMe();
   const isSharedScreen = usePreferences((state) => state.isSharedScreen);
   const text = useText();
-  if (!current || !game) return null;
-  const { event } = current;
+  if (!game) return null;
+  const event = current?.event;
   const viewer = isSharedScreen ? null : (me?.id ?? null);
-  const content = spotlightFor(event, game, text, viewer);
+  const card = drawnCard(game, event, isSettled);
+  const content = card ? (
+    <DrawnCard
+      card={card}
+      isAnswerable={isSettled && card.player.id === viewer && !card.player.autopilot}
+    />
+  ) : (
+    event && spotlightFor(event, game, text, viewer)
+  );
   if (!content) return null;
-  const actor = "player" in event ? findPlayer(game, event.player) : undefined;
+  const actor = card?.player ?? (event && "player" in event && findPlayer(game, event.player));
   return (
     <div
-      key={current.id}
+      key={card?.id ?? current?.id}
       aria-live="polite"
       className="pointer-events-none fixed inset-x-0 top-[14%] z-30 flex flex-col items-center px-4"
     >

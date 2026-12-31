@@ -10,10 +10,9 @@ import {
 } from "@wegzoll/contracts";
 import { nextBotMove } from "./bot.ts";
 import { applyAction, applyTimeout, createGame, type NewPlayer } from "./game.ts";
-import { eventsDuration } from "./pacing.ts";
+import { botDelay, eventsDuration } from "./pacing.ts";
 
 const VEHICLES: ReadonlyArray<Vehicle> = ["scooter", "van", "taxi", "tractor", "cab", "camper"];
-const BOT_THINKING_MS = 900;
 
 export const CLASSIC: Settings = {
   mode: "classic",
@@ -117,7 +116,7 @@ export const playOut = (
   const tags = new Set<GameEvent["_tag"]>();
   for (let moves = 0; moves < maxMoves && game.phase._tag !== "Over"; moves += 1) {
     const move = nextBotMove(game);
-    now = move ? now + BOT_THINKING_MS : Math.max(now, game.deadline ?? now);
+    now = move ? now + botDelay(game) : Math.max(now, game.deadline ?? now);
     const outcome = move
       ? applyAction(game, move.player, move.action, now)
       : applyTimeout(game, now);

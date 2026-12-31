@@ -1,4 +1,4 @@
-import type { GameEvent, PayReason } from "@wegzoll/contracts";
+import type { Game, GameEvent, PayReason } from "@wegzoll/contracts";
 
 const PAYMENT_DURATIONS: Partial<Record<PayReason, number>> = {
   toll: 1900,
@@ -7,6 +7,13 @@ const PAYMENT_DURATIONS: Partial<Record<PayReason, number>> = {
 };
 
 const LONG_CARD = /^postcard-(leak|note)-/;
+const BOT_THINKING_MS = 900;
+const BOT_READING_MS = { short: 2500, long: 5500 } as const;
+
+export const botDelay = ({ phase }: Game): number => {
+  if (phase._tag !== "Card") return BOT_THINKING_MS;
+  return LONG_CARD.test(phase.card) ? BOT_READING_MS.long : BOT_READING_MS.short;
+};
 
 export const driveDuration = (steps: number): number => Math.min(500 + Math.abs(steps) * 270, 4600);
 
@@ -37,7 +44,9 @@ export const eventDuration = (event: GameEvent): number => {
     case "AuctionEnded":
       return 1900;
     case "CardDrawn":
-      return LONG_CARD.test(event.card) ? 6000 : 3200;
+      return 2600;
+    case "CardAnswered":
+      return 1500;
     case "IncidentHappened":
       return 3400;
     case "ChaiAnswered":

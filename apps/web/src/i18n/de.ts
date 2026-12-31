@@ -256,7 +256,27 @@ export const de: Dictionary = {
     express: "Danach weiter zum nächsten freien Ort",
   },
   manage: { title: "Noch was vor?", build: "Hier kannst du bauen" },
+  card: {
+    address: "Unterwegs",
+    answers: {
+      pay: (amount) => `${amount} zahlen`,
+      collect: (amount) => `${amount} kassieren`,
+      nothing: () => "Nichts zu zahlen",
+      drive: () => "Losfahren",
+      jam: () => "Ab in den Stau",
+      keep: () => "Karte einstecken",
+    },
+    stamps: {
+      pay: "Bezahlt",
+      collect: "Kassiert",
+      nothing: "Glück gehabt",
+      drive: "Unterwegs",
+      jam: "Im Stau",
+      keep: "Eingesteckt",
+    },
+  },
   waiting: {
+    card: (name) => `${name} liest eine Karte`,
     roll: (name) => `${name} würfelt gleich`,
     jam: (name) => `${name} steckt im Stau`,
     steer: (name) => `${name} sucht sich ein Ziel aus`,

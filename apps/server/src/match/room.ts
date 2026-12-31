@@ -13,6 +13,7 @@ import {
   type BotMove,
   eventsDuration,
   eventsFor,
+  botDelay,
   nextBotMove,
   pauseGame,
 } from "@wegzoll/game";
@@ -20,7 +21,6 @@ import { Clock, Duration, Effect, Option, PubSub, Queue, Result, Semaphore, Stre
 import { type Change, type Match, seatOf, statusOf, viewOf } from "./match.ts";
 import { MatchStore } from "./store.ts";
 
-const BOT_THINKING_MS = 900;
 const ABANDONED_AFTER_MS = 20_000;
 const SUBSCRIBER_BUFFER = 64;
 
@@ -119,7 +119,7 @@ export const makeRoom = Effect.fnUntraced(function* (code: MatchCode) {
     const move = nextBotMove(game);
     const bot: Wake | undefined = move && {
       _tag: "Bot",
-      at: Math.max(now, busyUntil) + BOT_THINKING_MS,
+      at: Math.max(now, busyUntil) + botDelay(game),
       move,
     };
     const deadline: Wake | undefined =

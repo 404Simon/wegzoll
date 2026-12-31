@@ -261,6 +261,8 @@ const turnMove = (game: Game, player: Player): Action | undefined => {
     }
     case "Steer":
       return { _tag: "Steer", tile: steerTo(game, player, phase.tiles) };
+    case "Card":
+      return { _tag: "AnswerCard" };
     case "Chai": {
       const accept = tollDue(game, player, phase.tollRule) >= CHAI_WORTHY_TOLL;
       return { _tag: "AnswerChai", accept };

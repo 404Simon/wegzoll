@@ -3,7 +3,7 @@ import { BOARD_SIZE, JAM_FEE, propertyAt, redeemCost } from "./board.ts";
 import { closeAuction, openAuction, passBid, placeBid } from "./auction.ts";
 import { type Context, enter, playerIn } from "./draft.ts";
 import { charge, demolish, goBankrupt, mortgage, nextLiquidation } from "./money.ts";
-import { answerChai, drawTrick, tow } from "./movement.ts";
+import { answerCard, answerChai, drawTrick, tow } from "./movement.ts";
 import {
   buildCost,
   buildError,
@@ -145,6 +145,15 @@ const usePass = (ctx: Context, id: PlayerId): RuleError | undefined => {
   return undefined;
 };
 
+const card = (ctx: Context, id: PlayerId): RuleError | undefined => {
+  const { phase } = ctx.game;
+  if (phase._tag !== "Card") return "wrong-phase";
+  if (!isTurnOf(ctx, id)) return "not-your-turn";
+  answerCard(ctx, id, phase.deck, phase.card);
+  progress(ctx);
+  return undefined;
+};
+
 const chai = (ctx: Context, id: PlayerId, accepted: boolean): RuleError | undefined => {
   const { phase } = ctx.game;
   if (phase._tag !== "Chai") return "wrong-phase";
@@ -281,6 +290,7 @@ const playTrick = (ctx: Context, id: PlayerId, use: TrickUse): RuleError | undef
 
 const OPEN_FOR_TRADE: ReadonlySet<string> = new Set([
   "Roll",
+  "Card",
   "Chai",
   "Buy",
   "Manage",
@@ -373,6 +383,8 @@ export const perform = (ctx: Context, id: PlayerId, action: Action): RuleError |
       return usePass(ctx, id);
     case "Steer":
       return steer(ctx, id, action.tile);
+    case "AnswerCard":
+      return card(ctx, id);
     case "AnswerChai":
       return chai(ctx, id, action.accept);
     case "Buy":
@@ -422,6 +434,9 @@ export const performTimeout = (ctx: Context): void => {
       return;
     case "Steer":
       perform(ctx, turn.player, { _tag: "Steer", tile: phase.tiles.at(-1) ?? 0 });
+      return;
+    case "Card":
+      perform(ctx, turn.player, { _tag: "AnswerCard" });
       return;
     case "Chai":
       perform(ctx, turn.player, { _tag: "AnswerChai", accept: false });

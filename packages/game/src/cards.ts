@@ -1,4 +1,6 @@
-import type { CardId, Deck } from "@wegzoll/contracts";
+import type { CardId, Deck, Game, PlayerId } from "@wegzoll/contracts";
+import { HOTEL } from "./board.ts";
+import { activePlayers, levelOf, tilesOwnedBy } from "./queries.ts";
 
 export type CardEffect =
   | { readonly kind: "cash"; readonly amount: number }
@@ -56,3 +58,19 @@ export const CARDS: Record<CardId, CardEffect> = {
 
 export const cardsOf = (deck: Deck): Array<CardId> =>
   (Object.keys(CARDS) as Array<CardId>).filter((card) => card.startsWith(`${deck}-`));
+
+export const cardBalance = (game: Game, player: PlayerId, card: CardId): number => {
+  const effect = CARDS[card];
+  switch (effect.kind) {
+    case "cash":
+      return effect.amount;
+    case "cashEach":
+      return effect.amount * (activePlayers(game).length - 1);
+    case "repairs":
+      return -tilesOwnedBy(game, player)
+        .map((tile) => levelOf(game, tile))
+        .reduce((sum, level) => sum + (level === HOTEL ? effect.hotel : level * effect.house), 0);
+    default:
+      return 0;
+  }
+};

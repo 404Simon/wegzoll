@@ -210,6 +210,7 @@ export type Standing = typeof Standing.Type;
 export const Phase = Schema.Union([
   Schema.TaggedStruct("Roll", {}),
   Schema.TaggedStruct("Steer", { tiles: Schema.Array(Tile) }),
+  Schema.TaggedStruct("Card", { deck: Deck, card: CardId }),
   Schema.TaggedStruct("Chai", { tile: Tile, tollRule: TollRule }),
   Schema.TaggedStruct("Buy", { tile: Tile }),
   Schema.TaggedStruct("Auction", {
@@ -319,6 +320,7 @@ export const GameEvent = Schema.Union([
     bids: Schema.Array(Bid),
   }),
   Schema.TaggedStruct("CardDrawn", { player: PlayerId, deck: Deck, card: CardId }),
+  Schema.TaggedStruct("CardAnswered", { player: PlayerId, deck: Deck, card: CardId }),
   Schema.TaggedStruct("IncidentHappened", { player: PlayerId, tile: Tile, incident: Incident }),
   Schema.TaggedStruct("ChaiAnswered", { player: PlayerId, accepted: Schema.Boolean }),
   Schema.TaggedStruct("SatOut", { player: PlayerId }),
@@ -355,6 +357,7 @@ export const Action = Schema.Union([
   Schema.TaggedStruct("PayJam", {}),
   Schema.TaggedStruct("UsePass", {}),
   Schema.TaggedStruct("Steer", { tile: Tile }),
+  Schema.TaggedStruct("AnswerCard", {}),
   Schema.TaggedStruct("AnswerChai", { accept: Schema.Boolean }),
   Schema.TaggedStruct("Buy", {}),
   Schema.TaggedStruct("Decline", {}),

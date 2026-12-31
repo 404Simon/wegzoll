@@ -54,6 +54,7 @@ describe("full matches between bots", () => {
         "BidPlaced",
         "Bought",
         "Built",
+        "CardAnswered",
         "CardDrawn",
         "ChaiAnswered",
         "Demolished",

@@ -178,8 +178,8 @@ export class Atmosphere {
     for (const [index, cloud] of this.#clouds.entries()) {
       const presence = eye.distanceTo(cloud.position) < CLOUD_CLEARANCE ? 0.001 : 1;
       cloud.scale.setScalar(MathUtils.damp(cloud.scale.x, presence, 5, seconds));
-      cloud.position.y += Math.sin(elapsed * 0.4 + index * 2) * 0.0009;
-      cloud.position.x += Math.sin(elapsed * 0.09 + index * 1.7) * 0.0016;
+      cloud.position.y += Math.sin(elapsed * 0.4 + index * 2) * 0.054 * seconds;
+      cloud.position.x += Math.sin(elapsed * 0.09 + index * 1.7) * 0.096 * seconds;
     }
     if (!this.isChanging) return;
     this.#hour += (this.#targetHour - this.#hour) * Math.min(1, seconds * 0.7);

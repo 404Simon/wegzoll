@@ -21,6 +21,7 @@ const HANDS_OFF_MS = 6000;
 const FULL_BOARD_DISTANCE = 25;
 const PORTRAIT_ASPECT = 0.8;
 const PORTRAIT_TILT = 0.6;
+const DAMPING_PER_SECOND = 3;
 const NEAREST = 5;
 const FARTHEST = 60;
 
@@ -118,6 +119,7 @@ export class CameraRig {
 
   advance(seconds: number): void {
     if (this.#isHeld || performance.now() < this.#handsOffAt) {
+      this.#controls.dampingFactor = 1 - Math.exp(-seconds * DAMPING_PER_SECOND);
       this.#controls.update();
       this.#focus.copy(this.#controls.target);
       this.#orbit.setFromVector3(this.camera.position.clone().sub(this.#focus));

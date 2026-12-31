@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useText } from "~/i18n/index.ts";
+import { usePreferences } from "~/lib/preferences.ts";
 import type { Insets } from "~/scene/camera-rig.ts";
 import type { World } from "~/scene/world.ts";
 
@@ -16,6 +17,7 @@ export const SceneHost = ({ insets = NO_INSETS, onTile, connect }: SceneHostProp
   const [world, setWorld] = useState<World | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
   const text = useText();
+  const frameRate = usePreferences((state) => state.frameRate);
 
   useEffect(() => {
     const element = host.current;
@@ -44,6 +46,7 @@ export const SceneHost = ({ insets = NO_INSETS, onTile, connect }: SceneHostProp
 
   useEffect(() => (world ? connect(world) : undefined), [world, connect]);
   useEffect(() => world?.setInsets(insets), [world, insets]);
+  useEffect(() => world?.setFrameRate(frameRate), [world, frameRate]);
 
   return (
     <div

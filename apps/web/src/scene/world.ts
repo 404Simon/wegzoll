@@ -20,6 +20,7 @@ import {
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { VEHICLE_COLORS } from "~/lib/palette.ts";
+import { FramePacer } from "~/lib/frame-rate.ts";
 import { formatMoney } from "~/lib/money.ts";
 import { Atmosphere } from "./atmosphere.ts";
 import { buildBoard, PLAZA_TOP } from "./board.ts";
@@ -102,6 +103,7 @@ export class World {
   readonly #scene = new Scene();
   readonly #timeline = new Timeline();
   readonly #timer = new Timer();
+  readonly #pacer = new FramePacer();
   readonly #rig: CameraRig;
   readonly #atmosphere: Atmosphere;
   readonly #effects: Effects;
@@ -175,6 +177,10 @@ export class World {
   setInsets(insets: Insets): void {
     this.#insets = insets;
     this.#resize();
+  }
+
+  setFrameRate(frameRate: number): void {
+    this.#pacer.setFrameRate(frameRate);
   }
 
   setHour(hour: number): void {
@@ -312,6 +318,7 @@ export class World {
   }
 
   #frame(time: number): void {
+    if (!this.#pacer.isDue(time)) return;
     const isMoving = this.#timeline.isBusy || this.#atmosphere.isChanging;
     this.#timer.update(time);
     const seconds = Math.min(this.#timer.getDelta(), MAX_FRAME_SECONDS);

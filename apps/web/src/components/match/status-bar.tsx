@@ -1,13 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import {
-  CircleHelp,
-  type LucideIcon,
-  MonitorUp,
-  Pause,
-  Smartphone,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { CircleHelp, MonitorUp, Pause, Smartphone, Volume2, VolumeX } from "lucide-react";
 import { useState } from "react";
 import { useText } from "~/i18n/index.ts";
 import { usePreferences } from "~/lib/preferences.ts";
@@ -16,31 +8,10 @@ import { command, useGame, useView } from "~/match/store.ts";
 import { MatchClock } from "../countdown.tsx";
 import { Money } from "../money.tsx";
 import { PhoneDialog } from "../phone-dialog.tsx";
+import { PreferencesTool } from "../preferences-tool.tsx";
 import { RulesDialog } from "../rules-dialog.tsx";
+import { Tool } from "../ui/tool.tsx";
 import { Wordmark } from "../wordmark.tsx";
-
-const Tool = ({
-  icon: Icon,
-  label,
-  isOn,
-  onClick,
-}: {
-  readonly icon: LucideIcon;
-  readonly label: string;
-  readonly isOn?: boolean;
-  readonly onClick: () => void;
-}) => (
-  <button
-    type="button"
-    title={label}
-    aria-label={label}
-    aria-pressed={isOn}
-    onClick={onClick}
-    className="grid size-11 place-items-center rounded-xl text-ink transition hover:bg-verge aria-pressed:bg-town"
-  >
-    <Icon className="size-5.5" strokeWidth={2.3} />
-  </button>
-);
 
 export const MatchTools = ({ isCompact }: { readonly isCompact: boolean }) => {
   const { code, me, status } = useView();
@@ -67,6 +38,7 @@ export const MatchTools = ({ isCompact }: { readonly isCompact: boolean }) => {
         onClick={toggleMuted}
       />
       <Tool icon={CircleHelp} label={text.game.rules} onClick={() => setOpen("rules")} />
+      <PreferencesTool />
       {me && status === "running" && (
         <Tool
           icon={Pause}

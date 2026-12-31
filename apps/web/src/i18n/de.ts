@@ -86,6 +86,14 @@ export const de: Dictionary = {
     full: "Alle acht Fahrzeuge sind vergeben, aber du kannst zuschauen.",
     signInFirst: "Melde dich an oder erstell ein Konto, um mitzufahren.",
   },
+  preferences: {
+    title: "Einstellungen",
+    language: "Sprache",
+    frameRate: "Bildrate begrenzen",
+    framesPerSecond: (frames) => `${frames} fps`,
+    frameRateHint:
+      "Niedriger hält dein Gerät kühler, höher wirkt flüssiger, wenn dein Bildschirm das kann.",
+  },
   scan: {
     title: "QR-Code scannen",
     aim: "Richte die Kamera auf den QR-Code auf dem gemeinsamen Bildschirm.",

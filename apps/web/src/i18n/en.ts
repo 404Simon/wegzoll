@@ -196,6 +196,14 @@ export const en = {
     full: "All eight vehicles are taken, but you can watch.",
     signInFirst: "Sign in or create an account to take a seat.",
   },
+  preferences: {
+    title: "Settings",
+    language: "Language",
+    frameRate: "Frame rate limit",
+    framesPerSecond: (frames: number) => `${frames} fps`,
+    frameRateHint:
+      "Lower keeps your device cooler, higher looks smoother if your screen supports it.",
+  },
   scan: {
     title: "Scan QR code",
     aim: "Point the camera at the QR code on the shared screen.",

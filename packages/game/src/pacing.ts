@@ -29,7 +29,7 @@ export const eventDuration = (event: GameEvent): number => {
     case "AuctionEnded":
       return 1900;
     case "CardDrawn":
-      return 3200;
+      return event.card.startsWith("postcard-leak-") ? 6000 : 3200;
     case "IncidentHappened":
       return 3400;
     case "ChaiAnswered":

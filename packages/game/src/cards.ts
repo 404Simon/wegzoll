@@ -43,6 +43,11 @@ export const CARDS: Record<CardId, CardEffect> = {
   "postcard-flea-market": { kind: "cash", amount: 20 },
   "postcard-school": { kind: "cash", amount: -50 },
   "postcard-choir": { kind: "cashEach", amount: 20 },
+  "postcard-leak-diary": { kind: "cash", amount: -40 },
+  "postcard-leak-dentist": { kind: "cash", amount: -60 },
+  "postcard-leak-password": { kind: "cash", amount: -80 },
+  "postcard-leak-bowling": { kind: "cashEach", amount: -25 },
+  "postcard-leak-lawyer": { kind: "cash", amount: -150 },
 };
 
 export const cardsOf = (deck: Deck): Array<CardId> =>

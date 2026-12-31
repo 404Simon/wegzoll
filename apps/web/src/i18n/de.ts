@@ -379,6 +379,16 @@ export const de: Dictionary = {
     "postcard-flea-market": "Flohmarktfund weiterverkauft. Du bekommst 20.",
     "postcard-school": "Klassenfahrt. Zahl 50.",
     "postcard-choir": "Dein Gesang im Auto kam gut an. Alle anderen geben dir je 20.",
+    "postcard-leak-diary":
+      'Renate aus Horb: "Unsere Security ist mindestens sehr gut", haben Sie immer gesagt! Jetzt liest das ganze Dorf mein Tagebuch. Zahl 40.',
+    "postcard-leak-dentist":
+      'Zahnarzt Dr. Zahn: "Mindestens sehr gut"? Sogar die Hacker haben Ihren Server bewertet. Ein Stern, zu einfach. Zahl 60.',
+    "postcard-leak-password":
+      'Uwe aus Bottrop: "Mindestens sehr gut", ja? Mein Passwort stand da im Klartext! Es war "uwe", aber trotzdem! Zahl 80.',
+    "postcard-leak-bowling":
+      'Der Kegelclub: "Mindestens sehr gut"?! Alle kennen jetzt unsere Ergebnisse. Deine Mitspieler standen auch in der Datenbank. Zahl jedem 25.',
+    "postcard-leak-lawyer":
+      'Kanzlei Streit & Partner: Sie versprachen Security, die "mindestens sehr gut" ist. Das Gericht hat elf Minuten gelacht. Zahl 150.',
   },
   tiles: {
     start: { name: "Start", text: "Jedes Mal beim Überfahren gibt es 200." },

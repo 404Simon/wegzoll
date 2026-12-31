@@ -1,6 +1,6 @@
 import type { Game, GameEvent } from "@wegzoll/contracts";
 import { propertyAt } from "@wegzoll/game";
-import { Megaphone, MoonStar, Radio, Stamp, Timer } from "lucide-react";
+import { Megaphone, MoonStar, Radio, ServerCrash, Stamp, Timer } from "lucide-react";
 import type { ReactNode } from "react";
 import { type Dictionary, useText } from "~/i18n/index.ts";
 import { formatMoney } from "~/lib/money.ts";
@@ -47,19 +47,37 @@ const RadioCard = ({ text, body }: { readonly text: Dictionary; readonly body: s
   </div>
 );
 
-const Postcard = ({ text, body }: { readonly text: Dictionary; readonly body: string }) => (
+const Postcard = ({
+  text,
+  body,
+  isAngry,
+}: {
+  readonly text: Dictionary;
+  readonly body: string;
+  readonly isAngry: boolean;
+}) => (
   <div className="flex w-md max-w-full animate-flip rounded-md bg-white p-2.5 shadow-2xl">
-    <div className="grid w-2/5 shrink-0 place-items-center overflow-hidden rounded-sm bg-linear-to-b from-[#8fcbe8] to-[#a9cf7a]">
-      <PlacePortrait tile={13} className="w-full scale-110" />
+    <div
+      className={`grid shrink-0 ${isAngry ? "w-1/4" : "w-2/5"} place-items-center overflow-hidden rounded-sm ${isAngry ? "bg-halt p-3 text-white" : "bg-linear-to-b from-[#8fcbe8] to-[#a9cf7a]"}`}
+    >
+      {isAngry ? (
+        <ServerCrash className="w-full max-w-20" size="100%" strokeWidth={1.6} />
+      ) : (
+        <PlacePortrait tile={13} className="w-full scale-110" />
+      )}
     </div>
-    <div className="flex grow flex-col py-2 pr-2 pl-4">
+    <div className="flex grow flex-col pt-4 pr-2 pb-2 pl-4">
       <div className="flex items-start justify-between pb-3 text-sm font-bold text-gravel">
         {text.decks.postcard}
         <span className="grid size-11 -translate-y-1 rotate-6 place-items-center border-2 border-dashed border-halt text-halt">
           <Stamp className="size-6" />
         </span>
       </div>
-      <p className="text-xl leading-snug font-bold text-balance">{body}</p>
+      <p
+        className={`leading-snug font-bold ${isAngry ? "text-[17px] text-pretty" : "text-xl text-balance"}`}
+      >
+        {body}
+      </p>
     </div>
   </div>
 );
@@ -129,7 +147,11 @@ const spotlightFor = (event: GameEvent, game: Game, text: Dictionary): ReactNode
       return event.deck === "radio" ? (
         <RadioCard text={text} body={text.cards[event.card]} />
       ) : (
-        <Postcard text={text} body={text.cards[event.card]} />
+        <Postcard
+          text={text}
+          body={text.cards[event.card]}
+          isAngry={event.card.startsWith("postcard-leak-")}
+        />
       );
     case "IncidentHappened":
       return <IncidentPoster event={event} game={game} text={text} />;

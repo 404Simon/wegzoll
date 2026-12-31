@@ -377,6 +377,16 @@ export const en = {
     "postcard-flea-market": "Flea market find sold on. Collect 20.",
     "postcard-school": "Class trip. Pay 50.",
     "postcard-choir": "Your singing in the car was a hit. Every driver gives you 20.",
+    "postcard-leak-diary":
+      'Renate from Horb: "Our security is at least very good", you always said! Now the whole village is reading my diary. Pay 40.',
+    "postcard-leak-dentist":
+      'Dr. Zahn, dentist: "At least very good"? Even the hackers left your server a review. One star, too easy. Pay 60.',
+    "postcard-leak-password":
+      'Uwe from Bottrop: "At least very good", was it? My password was in plain text! It was "uwe", but still! Pay 80.',
+    "postcard-leak-bowling":
+      'The bowling club: "At least very good"?! Everyone knows our scores now. Your fellow drivers were in that database too. Pay each of them 25.',
+    "postcard-leak-lawyer":
+      'Law firm Streit & Partner: You promised security that is "at least very good". The court laughed for eleven minutes. Pay 150.',
   },
   tiles: {
     start: { name: "Start", text: "Collect 200 every time you pass." },

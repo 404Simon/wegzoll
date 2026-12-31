@@ -23,6 +23,15 @@ Open <http://localhost:4400>. Phones on the same network join by scanning the QR
 
 Migrations run on start. Back up the database file to back up everything.
 
+## Install it on a phone
+
+Installing needs an HTTPS address, so host Wegzoll first.
+
+- Android: open the site in Chrome and choose Install app from the menu. Scanned QR codes then open in
+  the installed app, unless the scanner uses its own browser.
+- iPhone: open the site in Safari and choose Share, then Add to Home Screen. iOS always opens scanned
+  QR codes in the browser, so sign in to the app and type the match code on the start page instead.
+
 ## Host it
 
 To play over the internet, run the image `ghcr.io/404simon/wegzoll` behind an HTTPS proxy such as

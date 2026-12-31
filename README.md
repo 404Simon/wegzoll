@@ -30,7 +30,7 @@ Installing needs an HTTPS address, so host Wegzoll first.
 - Android: open the site in Chrome and choose Install app from the menu. Scanned QR codes then open in
   the installed app, unless the scanner uses its own browser.
 - iPhone: open the site in Safari and choose Share, then Add to Home Screen. iOS always opens scanned
-  QR codes in the browser, so sign in to the app and type the match code on the start page instead.
+  QR codes in the browser, so use Scan QR code on the start page of the app instead.
 
 ## Host it
 

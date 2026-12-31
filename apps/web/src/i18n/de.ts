@@ -84,6 +84,13 @@ export const de: Dictionary = {
     full: "Alle acht Fahrzeuge sind vergeben, aber du kannst zuschauen.",
     signInFirst: "Melde dich an oder erstell ein Konto, um mitzufahren.",
   },
+  scan: {
+    title: "QR-Code scannen",
+    aim: "Richte die Kamera auf den QR-Code auf dem gemeinsamen Bildschirm.",
+    foreign: "Dieser Code gehört nicht zu dieser Wegzoll-Seite.",
+    blocked:
+      "Die Kamera ist nicht verfügbar. Erlaube den Zugriff in den Einstellungen und versuch es noch mal.",
+  },
   phone: {
     title: "Handy verbinden",
     text: "Scann das mit deinem Handy. Es meldet dich dort an und wird zu deinem privaten Controller.",

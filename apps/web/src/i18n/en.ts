@@ -194,6 +194,12 @@ export const en = {
     full: "All eight vehicles are taken, but you can watch.",
     signInFirst: "Sign in or create an account to take a seat.",
   },
+  scan: {
+    title: "Scan QR code",
+    aim: "Point the camera at the QR code on the shared screen.",
+    foreign: "This code doesn't belong to this Wegzoll site.",
+    blocked: "The camera isn't available. Allow access in your settings and try again.",
+  },
   phone: {
     title: "Use your phone",
     text: "Scan this with your phone. It signs you in there and becomes your private controller.",

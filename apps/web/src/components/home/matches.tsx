@@ -8,6 +8,7 @@ import { call } from "~/lib/api.ts";
 import { textField } from "~/lib/forms.ts";
 import { notify } from "~/lib/notice.ts";
 import { usePreferences } from "~/lib/preferences.ts";
+import { ScanButton } from "../scan-button.tsx";
 import { DEFAULT_SETTINGS, ModePicker } from "../settings-form.tsx";
 import { Button } from "../ui/button.tsx";
 import { VehiclePortrait } from "../vehicle.tsx";
@@ -123,6 +124,7 @@ export const Matches = () => {
           {text.home.create}
         </Button>
         <JoinByCode />
+        <ScanButton />
       </section>
       <section className="grid gap-3">
         <h2 className="text-xl font-extrabold">{text.home.yourMatches}</h2>

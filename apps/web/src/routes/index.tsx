@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AuthForm } from "~/components/auth-form.tsx";
 import { Matches } from "~/components/home/matches.tsx";
+import { ScanButton } from "~/components/scan-button.tsx";
 import { SidePage } from "~/components/side-page.tsx";
 import { Wordmark } from "~/components/wordmark.tsx";
 import { useText } from "~/i18n/index.ts";
@@ -15,6 +16,7 @@ const Welcome = () => {
       </h1>
       <p className="pt-3 pb-6 text-lg leading-snug text-gravel">{text.intro}</p>
       <AuthForm />
+      <ScanButton />
     </>
   );
 };

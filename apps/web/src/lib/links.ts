@@ -5,3 +5,11 @@ export const reachableOrigin = (lanHost: string | null): string => {
   if (!LOOPBACK.has(hostname) || !lanHost) return origin;
   return `${protocol}//${lanHost}${port ? `:${port}` : ""}`;
 };
+
+const APP_PATH = /^\/(m|pair)\/[^/]+$/;
+
+export const scannedPath = (value: string, origin: string): string | null => {
+  if (!URL.canParse(value)) return null;
+  const url = new URL(value);
+  return url.origin === origin && APP_PATH.test(url.pathname) ? url.pathname + url.search : null;
+};

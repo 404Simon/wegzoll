@@ -1,4 +1,4 @@
-import { encode } from "uqr";
+import { encodeQR } from "qr";
 import { useMemo } from "react";
 
 export const QrCode = ({
@@ -11,11 +11,11 @@ export const QrCode = ({
   readonly className?: string;
 }) => {
   const { size, path } = useMemo(() => {
-    const code = encode(value, { ecc: "M", border: 2 });
-    const cells = code.data.flatMap((row, y) =>
+    const code = encodeQR(value, "raw", { ecc: "medium", border: 2 });
+    const cells = code.flatMap((row, y) =>
       row.flatMap((isDark, x) => (isDark ? [`M${x} ${y}h1v1h-1z`] : [])),
     );
-    return { size: code.size, path: cells.join("") };
+    return { size: code.length, path: cells.join("") };
   }, [value]);
   return (
     <svg

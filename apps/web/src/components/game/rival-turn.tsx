@@ -5,6 +5,7 @@ import {
   diceTotal,
   findPlayer,
   isProperty,
+  phaseSeconds,
   type Property,
   tileAt,
   tollFor,
@@ -29,7 +30,6 @@ import { CountingMoney, Money } from "../money.tsx";
 import { VehiclePortrait } from "../vehicle.tsx";
 import { DeedHero, describeTile } from "./deed.tsx";
 import { Announcement } from "./narration.tsx";
-import { phaseSeconds } from "./phase-seconds.ts";
 import { SteerOptions } from "./steer-options.tsx";
 
 type Space = Exclude<BoardTile, Property>;

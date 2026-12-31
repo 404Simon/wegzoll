@@ -58,6 +58,8 @@ export const describeEvent = (
     }
     case "TollWaived":
       return text.log.waived(name(event.player));
+    case "TollMissed":
+      return text.log.missedToll(name(event.player), place(event.tile));
     case "Bought":
       return text.log.bought(name(event.player), place(event.tile), formatMoney(event.price));
     case "AuctionEnded":

@@ -40,6 +40,13 @@ describe("full matches between bots", () => {
     }
   });
 
+  it.each([CLASSIC, EXPRESS])("stays sound with tolls collected by hand in $mode", (settings) => {
+    for (const seed of seeds(4)) {
+      const { game } = playOut({ ...settings, manualTolls: true }, 4, seed, assertSound);
+      expect(game.phase._tag).toBe("Over");
+    }
+  });
+
   it("reaches every kind of event", () => {
     const tags = new Set(
       seeds(12).flatMap((seed) => [

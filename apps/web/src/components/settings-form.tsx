@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS: Settings = {
   auctions: true,
   restStopPot: false,
   doubleStart: false,
+  manualTolls: false,
   minutes: 15,
 };
 
@@ -108,6 +109,12 @@ export const SettingsForm = ({ settings, isDisabled = false, onChange }: Setting
         isOn={settings.doubleStart}
         isDisabled={isDisabled}
         onChange={(doubleStart) => onChange({ ...settings, doubleStart })}
+      />
+      <Toggle
+        label={text.settings.manualTolls}
+        isOn={settings.manualTolls}
+        isDisabled={isDisabled}
+        onChange={(manualTolls) => onChange({ ...settings, manualTolls })}
       />
     </div>
   );

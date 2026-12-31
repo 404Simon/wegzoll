@@ -3,13 +3,14 @@ import { BOARD_SIZE, JAM_FEE, propertyAt, redeemCost } from "./board.ts";
 import { closeAuction, openAuction, passBid, placeBid } from "./auction.ts";
 import { type Context, enter, playerIn } from "./draft.ts";
 import { charge, demolish, goBankrupt, mortgage, nextLiquidation } from "./money.ts";
-import { answerCard, answerChai, drawTrick, tow } from "./movement.ts";
+import { answerCard, answerChai, chargeToll, drawTrick, tow } from "./movement.ts";
 import {
   buildCost,
   buildError,
   demolishError,
   isExpress,
   mortgageError,
+  ownerOf,
   redeemError,
   takeoverPrice,
   tradeError,
@@ -159,6 +160,34 @@ const chai = (ctx: Context, id: PlayerId, accepted: boolean): RuleError | undefi
   if (phase._tag !== "Chai") return "wrong-phase";
   if (!isTurnOf(ctx, id)) return "not-your-turn";
   answerChai(ctx, id, phase.tollRule, accepted);
+  progress(ctx);
+  return undefined;
+};
+
+const payToll = (ctx: Context, id: PlayerId): RuleError | undefined => {
+  const { phase } = ctx.game;
+  if (phase._tag !== "Toll") return "wrong-phase";
+  if (!isTurnOf(ctx, id)) return "not-your-turn";
+  chargeToll(ctx, id, phase.tile, phase.amount);
+  progress(ctx);
+  return undefined;
+};
+
+const collectToll = (ctx: Context, id: PlayerId): RuleError | undefined => {
+  const { phase, turn } = ctx.game;
+  if (phase._tag !== "Toll" || !phase.collectable) return "wrong-phase";
+  if (ownerOf(ctx.game, phase.tile) !== id) return "not-owner";
+  chargeToll(ctx, turn.player, phase.tile, phase.amount);
+  progress(ctx);
+  return undefined;
+};
+
+const skipToll = (ctx: Context, id: PlayerId): RuleError | undefined => {
+  const { phase } = ctx.game;
+  if (phase._tag !== "Toll" || phase.collectable) return "wrong-phase";
+  if (!isTurnOf(ctx, id)) return "not-your-turn";
+  const owner = ownerOf(ctx.game, phase.tile);
+  if (owner) ctx.events.push({ _tag: "TollMissed", player: owner, tile: phase.tile });
   progress(ctx);
   return undefined;
 };
@@ -387,6 +416,12 @@ export const perform = (ctx: Context, id: PlayerId, action: Action): RuleError |
       return card(ctx, id);
     case "AnswerChai":
       return chai(ctx, id, action.accept);
+    case "PayToll":
+      return payToll(ctx, id);
+    case "CollectToll":
+      return collectToll(ctx, id);
+    case "SkipToll":
+      return skipToll(ctx, id);
     case "Buy":
       return buy(ctx, id);
     case "Decline":
@@ -440,6 +475,10 @@ export const performTimeout = (ctx: Context): void => {
       return;
     case "Chai":
       perform(ctx, turn.player, { _tag: "AnswerChai", accept: false });
+      return;
+    case "Toll":
+      if (phase.collectable) enter(ctx, { ...phase, collectable: false });
+      else perform(ctx, turn.player, { _tag: "SkipToll" });
       return;
     case "Buy":
       perform(ctx, turn.player, { _tag: "Decline" });

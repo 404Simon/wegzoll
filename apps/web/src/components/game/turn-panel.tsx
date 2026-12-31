@@ -10,6 +10,7 @@ import {
   MIN_BID,
   mortgageError,
   ownerOf,
+  phaseSeconds,
   propertyAt,
   regionTiles,
   tilesOwnedBy,
@@ -30,7 +31,6 @@ import { AmountInput } from "./amount-input.tsx";
 import { DeedHero } from "./deed.tsx";
 import { CardAnswer } from "./drawn-card.tsx";
 import { Narration } from "./narration.tsx";
-import { phaseSeconds } from "./phase-seconds.ts";
 import { PlaceTile } from "./places.tsx";
 import { MissingCash, RivalTurn } from "./rival-turn.tsx";
 import { showDeed } from "./selection.ts";
@@ -143,6 +143,42 @@ const ChaiStep = ({ phase, me }: { readonly phase: PhaseOf<"Chai">; readonly me:
         onClick={() => answer(false)}
       >
         {text.chai.decline}
+      </ConsequenceButton>
+    </>
+  );
+};
+
+const TollStep = ({ phase, me }: { readonly phase: PhaseOf<"Toll">; readonly me: Player }) => {
+  const game = useGame();
+  const text = useText();
+  const amount = formatMoney(phase.amount);
+  if (game.turn.player !== me.id) {
+    return (
+      <>
+        <Heading title={text.toll.collectTitle}>
+          {text.toll.visitor(playerName(game, game.turn.player))}
+        </Heading>
+        <DeedHero tile={phase.tile} />
+        <Button size="large" onClick={() => void act({ _tag: "CollectToll" })}>
+          {text.toll.collect(amount)}
+        </Button>
+      </>
+    );
+  }
+  return (
+    <>
+      <Heading title={text.toll.payTitle}>
+        {text.deed.ownedBy(playerName(game, ownerOf(game, phase.tile)))}
+      </Heading>
+      <DeedHero tile={phase.tile} />
+      <Button onClick={() => void act({ _tag: "PayToll" })}>{text.toll.pay(amount)}</Button>
+      <ConsequenceButton
+        tone="quiet"
+        disabled={phase.collectable}
+        consequence={phase.collectable ? text.toll.skipLater : text.toll.skipNow}
+        onClick={() => void act({ _tag: "SkipToll" })}
+      >
+        {text.toll.skip}
       </ConsequenceButton>
     </>
   );
@@ -450,6 +486,10 @@ export const TurnPanel = ({ isCompact = false }: { readonly isCompact?: boolean 
         return isMyTurn ? <CardStep phase={phase} me={me} /> : narration;
       case "Chai":
         return isMyTurn ? <ChaiStep phase={phase} me={me} /> : narration;
+      case "Toll": {
+        const canCollect = phase.collectable && ownerOf(game, phase.tile) === me?.id;
+        return me && (isMyTurn || canCollect) ? <TollStep phase={phase} me={me} /> : narration;
+      }
       case "Buy":
         return isMyTurn ? <BuyStep phase={phase} me={me} /> : narration;
       case "Manage":

@@ -1,6 +1,15 @@
 import type { Game, GameEvent, Player, PlayerId } from "@wegzoll/contracts";
 import { findPlayer, propertyAt } from "@wegzoll/game";
-import { Armchair, Megaphone, MoonStar, ShieldCheck, Siren, Timer, Wrench } from "lucide-react";
+import {
+  Armchair,
+  HandCoins,
+  Megaphone,
+  MoonStar,
+  ShieldCheck,
+  Siren,
+  Timer,
+  Wrench,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { type Dictionary, useText } from "~/i18n/index.ts";
 import { formatMoney } from "~/lib/money.ts";
@@ -133,6 +142,8 @@ const spotlightFor = (
     }
     case "TollWaived":
       return <Sign icon={<ShieldCheck className="size-8" />} {...text.signs.waived} />;
+    case "TollMissed":
+      return <Sign icon={<HandCoins className="size-8" />} {...text.signs.tollMissed} />;
     case "SatOut":
       return <Sign icon={<Armchair className="size-8" />} {...text.signs.satOut} />;
     case "Towed":

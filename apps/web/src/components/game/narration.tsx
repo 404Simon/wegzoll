@@ -1,5 +1,5 @@
 import type { Game, GameEvent, TurboFace } from "@wegzoll/contracts";
-import { findPlayer } from "@wegzoll/game";
+import { findPlayer, ownerOf, phaseSeconds } from "@wegzoll/game";
 import { Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, type LucideIcon } from "lucide-react";
 import { type Dictionary, useText } from "~/i18n/index.ts";
 import { formatMoney } from "~/lib/money.ts";
@@ -8,7 +8,6 @@ import { useGame, useMatch } from "~/match/store.ts";
 import { Countdown } from "../countdown.tsx";
 import { VehiclePortrait } from "../vehicle.tsx";
 import { MoneyFlow } from "./money-flow.tsx";
-import { phaseSeconds } from "./phase-seconds.ts";
 
 const DICE: ReadonlyArray<LucideIcon> = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
 
@@ -51,6 +50,10 @@ const describeWait = (text: Dictionary, game: Game): string => {
       return text.waiting.card(name);
     case "Chai":
       return text.waiting.chai(name);
+    case "Toll":
+      return phase.collectable
+        ? text.waiting.toll(playerName(game, ownerOf(game, phase.tile)), formatMoney(phase.amount))
+        : text.waiting.tollMissed(name);
     case "Buy":
       return text.waiting.buy(name, placeName(text, phase.tile));
     case "Manage":

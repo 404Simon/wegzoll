@@ -15,6 +15,25 @@ export const botDelay = ({ phase }: Game): number => {
   return LONG_CARD.test(phase.card) ? BOT_READING_MS.long : BOT_READING_MS.short;
 };
 
+const OPEN_AUCTION_SECONDS = 8;
+const SEALED_AUCTION_SECONDS = 15;
+const COLLECT_TOLL_SECONDS = 15;
+
+export const phaseSeconds = ({ phase, settings }: Game): number => {
+  switch (phase._tag) {
+    case "Auction":
+      return OPEN_AUCTION_SECONDS;
+    case "SealedAuction":
+      return SEALED_AUCTION_SECONDS;
+    case "Toll":
+      return phase.collectable ? COLLECT_TOLL_SECONDS : settings.turnSeconds;
+    case "Over":
+      return 0;
+    default:
+      return settings.turnSeconds;
+  }
+};
+
 export const driveDuration = (steps: number): number => Math.min(500 + Math.abs(steps) * 270, 4600);
 
 export const eventDuration = (event: GameEvent): number => {
@@ -34,6 +53,7 @@ export const eventDuration = (event: GameEvent): number => {
     case "Paid":
       return PAYMENT_DURATIONS[event.reason] ?? 1300;
     case "TollWaived":
+    case "TollMissed":
       return 1600;
     case "Bought":
       return 1100;

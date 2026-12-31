@@ -10,6 +10,7 @@ const SETTINGS: Settings = {
   auctions: true,
   restStopPot: true,
   doubleStart: true,
+  manualTolls: false,
   minutes: 15,
 };
 

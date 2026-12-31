@@ -12,7 +12,7 @@ import { perform, performTimeout } from "./actions.ts";
 import { BOARD, isProperty, PROPERTY_TILES } from "./board.ts";
 import { cardsOf } from "./cards.ts";
 import { type Context, openContext } from "./draft.ts";
-import { eventsDuration } from "./pacing.ts";
+import { eventsDuration, phaseSeconds } from "./pacing.ts";
 import { tradeError } from "./queries.ts";
 import { randomTrick } from "./movement.ts";
 import { shuffle } from "./random.ts";
@@ -31,22 +31,6 @@ export interface Applied {
 }
 
 export type Outcome = Applied | { readonly error: RuleError };
-
-const OPEN_AUCTION_SECONDS = 8;
-const SEALED_AUCTION_SECONDS = 15;
-
-const phaseSeconds = (game: Game): number => {
-  switch (game.phase._tag) {
-    case "Auction":
-      return OPEN_AUCTION_SECONDS;
-    case "SealedAuction":
-      return SEALED_AUCTION_SECONDS;
-    case "Over":
-      return 0;
-    default:
-      return game.settings.turnSeconds;
-  }
-};
 
 const close = (ctx: Context): Applied => {
   const { game, events, now } = ctx;

@@ -16,6 +16,7 @@ const SETTINGS: Settings = {
   auctions: true,
   restStopPot: false,
   doubleStart: false,
+  manualTolls: false,
   minutes: 15,
 };
 const DRIVERS: ReadonlyArray<Vehicle> = ["scooter", "camper", "tractor", "taxi", "van"];

@@ -124,6 +124,16 @@ const visitProperty = (ctx: Context, id: PlayerId, toll: number): void => {
     ctx.events.push({ _tag: "TollWaived", player: id, tile: player.tile });
     return;
   }
+  if (game.settings.manualTolls) {
+    enter(ctx, { _tag: "Toll", tile: player.tile, amount: toll, collectable: true });
+    return;
+  }
+  chargeToll(ctx, id, player.tile, toll);
+};
+
+export const chargeToll = (ctx: Context, id: PlayerId, tile: number, toll: number): void => {
+  const deed = ctx.game.deeds[tile];
+  if (!deed) return;
   deed.festival = false;
   charge(ctx, id, deed.owner, toll, "toll");
 };

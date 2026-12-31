@@ -143,6 +143,69 @@ describe("tolls", () => {
     expect(tollFor(withDeeds(game, [12, 28], { owner }), 12, 7)).toBe(70);
   });
 
+  describe("collected by hand", () => {
+    const landOnToll = () => {
+      const game = newGame({ ...CLASSIC, manualTolls: true });
+      const visitor = current(game);
+      const owner = rivalOf(game);
+      const landed = driveTo(withDeeds(game, [39], { owner, festival: true }), 39);
+      return {
+        visitor,
+        owner,
+        landed,
+        cashOf: (state: Game) => ({
+          visitor: findPlayer(state, visitor)?.cash,
+          owner: findPlayer(state, owner)?.cash,
+        }),
+      };
+    };
+    const afterWindow = (game: Game) => applyTimeout(game, game.deadline ?? 0).game;
+
+    it("waits until the owner collects", () => {
+      const { visitor, owner, landed, cashOf } = landOnToll();
+      expect(cashOf(landed)).toEqual({ visitor: 1500, owner: 1500 });
+      expect(applyAction(landed, visitor, { _tag: "CollectToll" }, 0)).toEqual({
+        error: "not-owner",
+      });
+      const collected = act(landed, owner, { _tag: "CollectToll" });
+      expect(cashOf(collected)).toEqual({ visitor: 1400, owner: 1600 });
+      expect(collected.phase._tag).toBe("Manage");
+    });
+
+    it("lets the visitor pay without being asked", () => {
+      const { visitor, landed, cashOf } = landOnToll();
+      const paid = act(landed, visitor, { _tag: "PayToll" });
+      expect(cashOf(paid)).toEqual({ visitor: 1400, owner: 1600 });
+    });
+
+    it("lets the visitor off once the owner has missed the window", () => {
+      const { visitor, owner, landed, cashOf } = landOnToll();
+      const skip: Action = { _tag: "SkipToll" };
+      expect(applyAction(landed, visitor, skip, 0)).toEqual({ error: "wrong-phase" });
+      expect(applyTimeout(landed, 14_000).game).toBe(landed);
+      const missed = afterWindow(landed);
+      expect(applyAction(missed, owner, { _tag: "CollectToll" }, 0)).toEqual({
+        error: "wrong-phase",
+      });
+      const skipped = act(missed, visitor, skip);
+      expect(cashOf(skipped)).toEqual({ visitor: 1500, owner: 1500 });
+      expect(skipped.deeds[39]?.festival).toBe(true);
+      expect(skipped.phase._tag).toBe("Manage");
+    });
+
+    it("still takes an honest payment after the window", () => {
+      const { visitor, landed, cashOf } = landOnToll();
+      const paid = act(afterWindow(landed), visitor, { _tag: "PayToll" });
+      expect(cashOf(paid)).toEqual({ visitor: 1400, owner: 1600 });
+    });
+
+    it("asks a visitor who can't afford it to raise the cash", () => {
+      const { visitor, owner, landed } = landOnToll();
+      const broke = withPlayer(landed, visitor, { cash: 10 });
+      expect(act(broke, owner, { _tag: "CollectToll" }).phase._tag).toBe("Debt");
+    });
+  });
+
   it("is waived once by a shield", () => {
     const game = newGame();
     const [visitor, owner] = [current(game), rivalOf(game)];

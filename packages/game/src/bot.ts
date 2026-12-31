@@ -113,6 +113,15 @@ const auctionMove = (game: Game, player: Player): Action | undefined => {
   return amount <= limit ? { _tag: "Bid", amount } : { _tag: "PassBid" };
 };
 
+const tollMove = (game: Game, player: Player): Action | undefined => {
+  const { phase, turn } = game;
+  if (phase._tag !== "Toll") return undefined;
+  if (phase.collectable) {
+    return ownerOf(game, phase.tile) === player.id ? { _tag: "CollectToll" } : undefined;
+  }
+  return turn.player === player.id ? { _tag: "SkipToll" } : undefined;
+};
+
 const reply = (game: Game, player: Player): Action | undefined => {
   const trade = game.trades.find((candidate) => candidate.to === player.id);
   if (!trade) return undefined;
@@ -284,6 +293,7 @@ const moveFor = (game: Game, player: Player): Action | undefined => {
   const { phase } = game;
   if (phase._tag === "Over") return undefined;
   if (phase._tag === "Auction" || phase._tag === "SealedAuction") return auctionMove(game, player);
+  if (phase._tag === "Toll") return tollMove(game, player);
   const answer = reply(game, player);
   if (answer) return answer;
   if (phase._tag === "Debt") {

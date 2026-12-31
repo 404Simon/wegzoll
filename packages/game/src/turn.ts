@@ -23,7 +23,7 @@ const TOLL_STAGES = [
 const canBuildAnything = (ctx: Context, id: PlayerId): boolean =>
   tilesOwnedBy(ctx.game, id).some((tile) => !buildError(ctx.game, playerIn(ctx.game, id), tile));
 
-const QUESTIONS: ReadonlySet<Phase["_tag"]> = new Set(["Buy", "Card", "Chai"]);
+const QUESTIONS: ReadonlySet<Phase["_tag"]> = new Set(["Buy", "Card", "Chai", "Toll"]);
 
 const isWaitingForAnswer = ({ game, deadlineStale }: Context): boolean =>
   QUESTIONS.has(game.phase._tag) && deadlineStale;

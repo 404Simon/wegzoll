@@ -35,6 +35,7 @@ export const Settings = Schema.Struct({
   auctions: Schema.Boolean,
   restStopPot: Schema.Boolean,
   doubleStart: Schema.Boolean,
+  manualTolls: Schema.Boolean.pipe(Schema.withDecodingDefaultKey(Effect.succeed(false))),
   minutes: Schema.Literals([15, 20]),
 });
 export type Settings = typeof Settings.Type;
@@ -213,6 +214,7 @@ export const Phase = Schema.Union([
   Schema.TaggedStruct("Steer", { tiles: Schema.Array(Tile) }),
   Schema.TaggedStruct("Card", { deck: Deck, card: CardId }),
   Schema.TaggedStruct("Chai", { tile: Tile, tollRule: TollRule }),
+  Schema.TaggedStruct("Toll", { tile: Tile, amount: Schema.Int, collectable: Schema.Boolean }),
   Schema.TaggedStruct("Buy", { tile: Tile }),
   Schema.TaggedStruct("Auction", {
     tile: Tile,
@@ -310,6 +312,7 @@ export const GameEvent = Schema.Union([
     reason: PayReason,
   }),
   Schema.TaggedStruct("TollWaived", { player: PlayerId, tile: Tile }),
+  Schema.TaggedStruct("TollMissed", { player: PlayerId, tile: Tile }),
   Schema.TaggedStruct("Bought", { player: PlayerId, tile: Tile, price: Schema.Int }),
   Schema.TaggedStruct("Dealt", { player: PlayerId, tile: Tile }),
   Schema.TaggedStruct("AuctionStarted", { tile: Tile }),
@@ -360,6 +363,9 @@ export const Action = Schema.Union([
   Schema.TaggedStruct("Steer", { tile: Tile }),
   Schema.TaggedStruct("AnswerCard", {}),
   Schema.TaggedStruct("AnswerChai", { accept: Schema.Boolean }),
+  Schema.TaggedStruct("PayToll", {}),
+  Schema.TaggedStruct("CollectToll", {}),
+  Schema.TaggedStruct("SkipToll", {}),
   Schema.TaggedStruct("Buy", {}),
   Schema.TaggedStruct("Decline", {}),
   Schema.TaggedStruct("Bid", { amount: Money }),

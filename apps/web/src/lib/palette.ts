@@ -3,7 +3,7 @@ import type { Region, Vehicle } from "@wegzoll/contracts";
 export const VEHICLE_COLORS: Readonly<Record<Vehicle, string>> = {
   scooter: "#e5403a",
   bakfiets: "#f07f1e",
-  roadster: "#8a4fd0",
+  roadster: "#14532f",
   taxi: "#f5c211",
   tractor: "#3a9d4c",
   van: "#3a86dc",

@@ -3,7 +3,7 @@ import type { Incident, PayReason, Region, Trick, Vehicle } from "@wegzoll/contr
 const vehicles: Record<Vehicle, string> = {
   scooter: "Roman scooter",
   bakfiets: "Dutch cargo bike",
-  roadster: "Swabian roadster",
+  roadster: "Swabian convertible",
   taxi: "Damascus taxi",
   tractor: "Bavarian tractor",
   van: "French van",

@@ -573,7 +573,7 @@ export const de: Dictionary = {
   vehicles: {
     scooter: "Römischer Roller",
     bakfiets: "Holländisches Lastenrad",
-    roadster: "Schwäbischer Roadster",
+    roadster: "Schwäbisches Cabrio",
     taxi: "Taxi aus Damaskus",
     tractor: "Bayerischer Traktor",
     van: "Französischer Lieferwagen",

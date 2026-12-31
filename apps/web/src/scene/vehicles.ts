@@ -1,7 +1,17 @@
 import type { Vehicle } from "@wegzoll/contracts";
-import { ConeGeometry, CylinderGeometry, Group, Mesh, Shape } from "three";
+import {
+  BufferGeometry,
+  ConeGeometry,
+  CylinderGeometry,
+  Group,
+  Mesh,
+  Shape,
+  SphereGeometry,
+  TorusGeometry,
+  Vector3,
+} from "three";
 import { VEHICLE_COLORS } from "~/lib/palette.ts";
-import { Kit } from "./kit.ts";
+import { Kit, type Place } from "./kit.ts";
 import { fadeOut, materials } from "./materials.ts";
 
 interface Wheel {
@@ -10,6 +20,7 @@ interface Wheel {
   readonly radius: number;
   readonly width?: number;
   readonly steers?: boolean;
+  readonly spokes?: number;
 }
 
 interface Blueprint {
@@ -24,6 +35,8 @@ const DARK = "#23272c";
 const CHROME = "#d9dee2";
 const CREAM = "#f6efdc";
 const SKIN = "#edc6a2";
+const TAN = "#cda366";
+const PLATE = { ink: DARK, background: "#ffffff" } as const;
 const GLASS = "#9fc4d4";
 
 const pair = (z: number, x: number, radius: number, steers = false): ReadonlyArray<Wheel> => [
@@ -50,6 +63,46 @@ const sideProfile = (
   kit.prism(profile(points), width, color, { ry: -Math.PI / 2 });
 };
 
+interface Rib {
+  readonly z: number;
+  readonly width: number;
+  readonly floor: number;
+  readonly deck: number;
+  readonly fender: number;
+}
+
+const ribOutline = ({ z, width, floor, deck, fender }: Rib): ReadonlyArray<Vector3> => {
+  const waist = (floor + fender) / 2;
+  const half = [
+    [0.8, floor],
+    [0.96, floor + 0.012],
+    [1, waist],
+    [0.97, fender - 0.016],
+    [0.88, fender - 0.003],
+    [0.76, fender],
+    [0.66, (fender + deck) / 2],
+    [0.52, deck],
+  ] as const;
+  const right = half.map(([x, y]) => new Vector3(x * width, y, z));
+  const left = right.map(({ x, y }) => new Vector3(-x, y, z)).toReversed();
+  return [...right, new Vector3(0, deck, z), ...left, new Vector3(0, floor, z)];
+};
+
+const hull = (ribs: ReadonlyArray<Rib>): BufferGeometry => {
+  const outlines = ribs.map(ribOutline);
+  const around = outlines[0]?.length ?? 0;
+  const faces = outlines.slice(1).flatMap((_, rib) =>
+    Array.from({ length: around }, (_, index) => {
+      const next = (index + 1) % around;
+      const [a, b] = [rib * around + index, rib * around + next];
+      return [a, b, a + around, b, b + around, a + around];
+    }).flat(),
+  );
+  const geometry = new BufferGeometry().setFromPoints(outlines.flat()).setIndex(faces);
+  geometry.computeVertexNormals();
+  return geometry;
+};
+
 const lamps = (kit: Kit, x: number, y: number, z: number, radius = 0.02): void => {
   for (const side of [-1, 1]) {
     kit.within({ x: side * x, y, z, rx: Math.PI / 2 }, () => {
@@ -62,12 +115,19 @@ const tailLamps = (kit: Kit, x: number, y: number, z: number): void => {
   for (const side of [-1, 1]) kit.box(0.03, 0.025, 0.01, "#e5202a", { x: side * x, y, z });
 };
 
-const rider = (kit: Kit, y: number, z: number, jacket: string, helmet: string): void => {
+const rider = (
+  kit: Kit,
+  y: number,
+  z: number,
+  jacket: string,
+  helmet: string,
+  reach = 1.15,
+): void => {
   kit.cylinder(0.042, 0.12, jacket, { y, z }, { top: 0.034, segments: 9 });
   kit.ball(0.036, SKIN, { y: y + 0.15, z });
   kit.dome(0.042, helmet, { y: y + 0.152, z: z - 0.004 });
   for (const side of [-1, 1]) {
-    kit.within({ x: side * 0.045, y: y + 0.1, z: z + 0.01, rx: 1.15 }, () => {
+    kit.within({ x: side * 0.045, y: y + 0.1, z: z + 0.01, rx: reach }, () => {
       kit.cylinder(0.012, 0.12, jacket, {}, { segments: 6 });
     });
   }
@@ -118,36 +178,121 @@ const bakfiets = (kit: Kit, color: string): void => {
   lamps(kit, 0.07, 0.15, 0.295, 0.014);
 };
 
-const roadster = (kit: Kit, color: string): void => {
-  sideProfile(
-    kit,
-    [
-      [-0.31, 0.06],
-      [0.32, 0.06],
-      [0.33, 0.1],
-      [0.27, 0.145],
-      [0.08, 0.17],
-      [-0.2, 0.175],
-      [-0.3, 0.15],
-    ],
-    0.27,
-    color,
-  );
-  kit.box(0.2, 0.012, 0.18, "#3a2c26", { y: 0.17, z: -0.07 });
-  for (const side of [-1, 1]) {
-    kit.box(0.075, 0.09, 0.03, "#8a4f33", { x: side * 0.05, y: 0.15, z: -0.15 });
-    kit.rock(0.055, color, { x: side * 0.095, y: 0.135, z: 0.21 }, 0.7);
-    kit.rock(0.06, color, { x: side * 0.095, y: 0.135, z: -0.2 }, 0.75);
-  }
-  kit.within({ y: 0.165, z: 0.05, rx: -0.55 }, () => {
-    kit.box(0.23, 0.075, 0.008, GLASS);
-    kit.box(0.24, 0.01, 0.012, CHROME, { y: 0.072 });
+const NOSE: ReadonlyArray<Rib> = [
+  { z: 0.1, width: 0.134, floor: 0.045, deck: 0.147, fender: 0.149 },
+  { z: 0.145, width: 0.139, floor: 0.045, deck: 0.14, fender: 0.152 },
+  { z: 0.19, width: 0.143, floor: 0.045, deck: 0.132, fender: 0.153 },
+  { z: 0.24, width: 0.141, floor: 0.045, deck: 0.122, fender: 0.15 },
+  { z: 0.278, width: 0.137, floor: 0.045, deck: 0.113, fender: 0.144 },
+  { z: 0.299, width: 0.134, floor: 0.045, deck: 0.106, fender: 0.13 },
+  { z: 0.312, width: 0.131, floor: 0.046, deck: 0.1, fender: 0.109 },
+  { z: 0.326, width: 0.125, floor: 0.048, deck: 0.092, fender: 0.096 },
+  { z: 0.336, width: 0.108, floor: 0.052, deck: 0.084, fender: 0.088 },
+  { z: 0.339, width: 0.07, floor: 0.056, deck: 0.076, fender: 0.079 },
+  { z: 0.34, width: 0, floor: 0.066, deck: 0.066, fender: 0.066 },
+];
+
+const CABIN: ReadonlyArray<Rib> = [
+  { z: -0.1, width: 0.137, floor: 0.045, deck: 0.111, fender: 0.15 },
+  { z: 0, width: 0.134, floor: 0.045, deck: 0.111, fender: 0.148 },
+  { z: 0.1, width: 0.134, floor: 0.045, deck: 0.111, fender: 0.149 },
+];
+
+const TAIL: ReadonlyArray<Rib> = [
+  { z: -0.342, width: 0, floor: 0.09, deck: 0.09, fender: 0.09 },
+  { z: -0.34, width: 0.112, floor: 0.056, deck: 0.102, fender: 0.105 },
+  { z: -0.333, width: 0.128, floor: 0.048, deck: 0.113, fender: 0.118 },
+  { z: -0.312, width: 0.137, floor: 0.046, deck: 0.122, fender: 0.131 },
+  { z: -0.27, width: 0.144, floor: 0.045, deck: 0.135, fender: 0.145 },
+  { z: -0.225, width: 0.149, floor: 0.045, deck: 0.147, fender: 0.156 },
+  { z: -0.18, width: 0.15, floor: 0.045, deck: 0.156, fender: 0.16 },
+  { z: -0.14, width: 0.145, floor: 0.045, deck: 0.16, fender: 0.158 },
+  { z: -0.1, width: 0.137, floor: 0.045, deck: 0.158, fender: 0.15 },
+];
+
+const oval = (
+  kit: Kit,
+  [width, height, depth]: readonly [number, number, number],
+  color: string,
+  place?: Place,
+): void => {
+  kit.add(new SphereGeometry(1, 20, 12).scale(width / 2, height / 2, depth / 2), color, place);
+};
+
+const wheelArch = (kit: Kit, x: number, z: number, color: string): void => {
+  kit.within({ x, y: 0.063, z, ry: Math.PI / 2 }, () => {
+    kit.cylinder(0.071, 0.012, DARK, { z: -0.006, rx: Math.PI / 2 }, { segments: 24 });
+    kit.add(new TorusGeometry(0.071, 0.007, 8, 20, Math.PI), color);
   });
-  kit.box(0.24, 0.02, 0.02, CHROME, { y: 0.07, z: 0.33 });
-  kit.box(0.24, 0.02, 0.02, CHROME, { y: 0.07, z: -0.315 });
-  rider(kit, 0.14, -0.1, "#e9e4d4", "#7a4a2f");
-  lamps(kit, 0.095, 0.135, 0.283, 0.022);
-  tailLamps(kit, 0.1, 0.12, -0.312);
+};
+
+const cabrioFront = (kit: Kit, color: string): void => {
+  for (const side of [-1, 1]) {
+    kit.within({ x: side * 0.1, y: 0.122, z: 0.301, rx: 1, rz: side * -0.12 }, () => {
+      oval(kit, [0.057, 0.02, 0.07], CHROME);
+      oval(kit, [0.049, 0.028, 0.06], "#fff3cf", { layer: "glow" });
+    });
+    kit.within({ x: side * 0.09, z: 0.326, ry: side * 0.42 }, () => {
+      kit.box(0.06, 0.022, 0.016, DARK, { y: 0.052 });
+      kit.box(0.052, 0.006, 0.018, "#ffffff", { y: 0.077, layer: "glow" });
+    });
+  }
+  kit.box(0.13, 0.016, 0.016, DARK, { y: 0.047, z: 0.334 });
+  kit.sign("S GO 911", { width: 0.08, height: 0.017 }, PLATE, { y: 0.073, z: 0.3425 });
+  oval(kit, [0.012, 0.005, 0.016], "#f2c230", { y: 0.099, z: 0.312, rx: 0.5 });
+  kit.within({ y: 0.146, z: 0.108, rx: -1 }, () => {
+    kit.box(0.2, 0.098, 0.005, GLASS);
+    for (const side of [-1, 1]) kit.box(0.011, 0.104, 0.011, color, { x: side * 0.103 });
+    kit.box(0.217, 0.011, 0.011, color, { y: 0.097 });
+  });
+};
+
+const cabrioCabin = (kit: Kit, color: string): void => {
+  kit.box(0.186, 0.014, 0.2, DARK, { y: 0.106 });
+  for (const z of [-0.096, 0.095]) kit.box(0.18, 0.034, 0.01, DARK, { y: 0.11, z });
+  for (const side of [-1, 1]) {
+    oval(kit, [0.07, 0.11, 0.034], TAN, { x: side * 0.048, y: 0.15, z: -0.07, rx: -0.15 });
+    oval(kit, [0.044, 0.044, 0.024], TAN, { x: side * 0.048, y: 0.208, z: -0.08 });
+    oval(kit, [0.036, 0.024, 0.022], color, { x: side * 0.141, y: 0.157, z: 0.07 });
+    for (const z of [-0.088, 0.078])
+      kit.box(0.002, 0.085, 0.003, DARK, { x: side * 0.134, y: 0.054, z });
+    kit.box(0.004, 0.007, 0.024, CHROME, { x: side * 0.1345, y: 0.124, z: -0.064 });
+    kit.box(0.006, 0.01, 0.22, DARK, { x: side * 0.132, y: 0.044 });
+  }
+  kit.within({ x: 0.048, y: 0.162, z: 0.052, rx: -0.45 }, () => kit.ring(0.024, 0.004, DARK));
+  kit.within({ x: 0.048 }, () => rider(kit, 0.1, -0.04, "#e9e4d4", "#7a4a2f", 2.2));
+};
+
+const cabrioTail = (kit: Kit): void => {
+  oval(kit, [0.2, 0.03, 0.07], DARK, { y: 0.157, z: -0.118 });
+  kit.within({ y: 0.145, z: -0.224, rx: -0.27 }, () => {
+    for (let slat = 0; slat < 5; slat += 1) {
+      kit.box(0.12, 0.004, 0.006, DARK, { y: 0.0015, z: -slat * 0.011 });
+    }
+  });
+  kit.box(0.236, 0.011, 0.012, "#e5202a", { y: 0.106, z: -0.336 });
+  kit.box(0.2, 0.014, 0.012, DARK, { y: 0.049, z: -0.337 });
+  for (const side of [-1, 1]) {
+    kit.within({ x: side * 0.05, y: 0.056, z: -0.342, rx: Math.PI / 2 }, () => {
+      kit.cylinder(0.011, 0.02, CHROME, { y: -0.01 }, { segments: 10 });
+    });
+  }
+  kit.sign("S GO 911", { width: 0.08, height: 0.017 }, PLATE, {
+    y: 0.083,
+    z: -0.3435,
+    ry: Math.PI,
+  });
+};
+
+const roadster = (kit: Kit, color: string): void => {
+  for (const ribs of [NOSE, CABIN, TAIL]) kit.add(hull(ribs), color);
+  for (const side of [-1, 1]) {
+    wheelArch(kit, side * 0.134, 0.188, color);
+    wheelArch(kit, side * 0.142, -0.182, color);
+  }
+  cabrioFront(kit, color);
+  cabrioCabin(kit, color);
+  cabrioTail(kit);
 };
 
 const taxi = (kit: Kit, color: string): void => {
@@ -387,10 +532,13 @@ const BLUEPRINTS: Readonly<Record<Vehicle, Blueprint>> = {
   },
   roadster: {
     body: roadster,
-    wheels: [...pair(0.21, 0.125, 0.062, true), ...pair(-0.2, 0.125, 0.066)],
+    wheels: [...pair(0.188, 0.124, 0.062, true), ...pair(-0.182, 0.132, 0.064)].map((wheel) => ({
+      ...wheel,
+      spokes: 5,
+    })),
     headlights: [
-      [0.095, 0.135, 0.29],
-      [-0.095, 0.135, 0.29],
+      [0.1, 0.122, 0.315],
+      [-0.1, 0.122, 0.315],
     ],
     height: 0.36,
   },
@@ -441,12 +589,23 @@ const BLUEPRINTS: Readonly<Record<Vehicle, Blueprint>> = {
   },
 };
 
-const buildWheel = ({ radius, width = 0.045 }: Wheel): Group => {
+const buildWheel = ({ radius, width = 0.045, spokes = 0 }: Wheel): Group => {
   const kit = new Kit();
   kit.within({ x: -width / 2, rz: -Math.PI / 2 }, () => {
     kit.cylinder(radius, width, DARK, {}, { segments: 16 });
-    kit.cylinder(radius * 0.58, width + 0.006, CHROME, { y: -0.003 }, { segments: 10 });
-    kit.box(radius * 0.9, width + 0.01, radius * 0.18, "#8b9299", { y: -0.005 });
+    if (spokes === 0) {
+      kit.cylinder(radius * 0.58, width + 0.006, CHROME, { y: -0.003 }, { segments: 10 });
+      kit.box(radius * 0.9, width + 0.01, radius * 0.18, "#8b9299", { y: -0.005 });
+      return;
+    }
+    kit.cylinder(radius * 0.8, width + 0.004, CHROME, { y: -0.002 }, { segments: 24 });
+    kit.cylinder(radius * 0.66, width + 0.006, "#7d868e", { y: -0.003 }, { segments: 24 });
+    kit.cylinder(radius * 0.16, width + 0.012, CHROME, { y: -0.006 }, { segments: 12 });
+    for (let spoke = 0; spoke < spokes; spoke += 1) {
+      kit.within({ ry: (spoke / spokes) * Math.PI * 2 }, () => {
+        kit.box(radius * 0.36, width + 0.01, radius * 0.66, DARK, { y: -0.005, z: radius * 0.33 });
+      });
+    }
   });
   return kit.build();
 };

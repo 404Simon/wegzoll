@@ -87,6 +87,7 @@ export const createGame = (
       bankrupt: false,
       breakdowns: 0,
       shield: false,
+      sitsOut: false,
       tricks: [],
     })),
     deeds: BOARD.map((tile) => (isProperty(tile) ? freshDeed() : null)),

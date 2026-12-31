@@ -4,7 +4,7 @@ import { Megaphone, MoonStar, Radio, Stamp, Timer } from "lucide-react";
 import type { ReactNode } from "react";
 import { type Dictionary, useText } from "~/i18n/index.ts";
 import { formatMoney } from "~/lib/money.ts";
-import { headlineText, playerName } from "~/match/names.ts";
+import { headlineText, placeName, playerName } from "~/match/names.ts";
 import { useMatch } from "~/match/store.ts";
 import { PlacePortrait } from "./deed.tsx";
 import { TRICK_ICONS } from "./tricks.tsx";
@@ -64,6 +64,28 @@ const Postcard = ({ text, body }: { readonly text: Dictionary; readonly body: st
   </div>
 );
 
+const IncidentPoster = ({
+  event,
+  game,
+  text,
+}: {
+  readonly event: Extract<GameEvent, { _tag: "IncidentHappened" }>;
+  readonly game: Game;
+  readonly text: Dictionary;
+}) => {
+  const { title, text: body } = text.incidents[event.incident];
+  return (
+    <div className="w-96 max-w-full animate-rise rounded-2xl bg-paper p-5 text-center shadow-2xl ring-4 ring-town">
+      {propertyAt(event.tile) && <PlacePortrait tile={event.tile} className="mx-auto h-28" />}
+      <p className="pt-2 text-sm font-semibold text-gravel">
+        {playerName(game, event.player)}, {placeName(text, event.tile)}
+      </p>
+      <p className="py-1 text-2xl leading-tight font-extrabold text-balance">{title}</p>
+      <p className="text-lg leading-snug font-medium text-balance">{body}</p>
+    </div>
+  );
+};
+
 const AuctionResult = ({
   event,
   game,
@@ -109,6 +131,8 @@ const spotlightFor = (event: GameEvent, game: Game, text: Dictionary): ReactNode
       ) : (
         <Postcard text={text} body={text.cards[event.card]} />
       );
+    case "IncidentHappened":
+      return <IncidentPoster event={event} game={game} text={text} />;
     case "AuctionEnded":
       return <AuctionResult event={event} game={game} text={text} />;
     case "TrickPlayed": {

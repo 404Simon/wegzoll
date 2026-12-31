@@ -187,6 +187,7 @@ export class World {
   play(event: GameEvent, duration: number, game: Game): void {
     switch (event._tag) {
       case "TurnStarted":
+      case "SatOut":
         this.#aimAtPlayer(game, event.player);
         return;
       case "Rolled": {
@@ -215,6 +216,7 @@ export class World {
         this.#celebrate(event.tile, event.player, game);
         this.#labelPlayer(event.player, `−${formatMoney(event.price)}`, "loss");
         return;
+      case "IncidentHappened":
       case "AuctionStarted":
         this.focus(event.tile);
         return;

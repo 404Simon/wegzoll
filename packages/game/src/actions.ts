@@ -3,7 +3,7 @@ import { BOARD_SIZE, JAM_FEE, propertyAt, redeemCost } from "./board.ts";
 import { closeAuction, openAuction, passBid, placeBid } from "./auction.ts";
 import { type Context, enter, playerIn } from "./draft.ts";
 import { charge, demolish, goBankrupt, mortgage, nextLiquidation } from "./money.ts";
-import { drawTrick, tow } from "./movement.ts";
+import { answerChai, drawTrick, tow } from "./movement.ts";
 import {
   buildCost,
   buildError,
@@ -98,7 +98,7 @@ const roll = (ctx: Context, id: PlayerId): RuleError | undefined => {
     turn.pendingExpress = turbo === "express";
     turn.pendingSteps = total + (turbo ? (TURBO_STEPS[turbo] ?? 0) : 0);
   } else {
-    turn.doubles += isDouble ? 1 : 0;
+    turn.doubles = isDouble ? turn.doubles + 1 : 0;
     if (turn.doubles === 3) {
       tow(ctx, id);
     } else {
@@ -142,6 +142,15 @@ const usePass = (ctx: Context, id: PlayerId): RuleError | undefined => {
   if (player.passes === 0) return "no-pass";
   player.passes -= 1;
   leaveJam(ctx, id);
+  return undefined;
+};
+
+const chai = (ctx: Context, id: PlayerId, accepted: boolean): RuleError | undefined => {
+  const { phase } = ctx.game;
+  if (phase._tag !== "Chai") return "wrong-phase";
+  if (!isTurnOf(ctx, id)) return "not-your-turn";
+  answerChai(ctx, id, phase.tollRule, accepted);
+  progress(ctx);
   return undefined;
 };
 
@@ -270,7 +279,14 @@ const playTrick = (ctx: Context, id: PlayerId, use: TrickUse): RuleError | undef
   return undefined;
 };
 
-const OPEN_FOR_TRADE: ReadonlySet<string> = new Set(["Roll", "Buy", "Manage", "Debt", "Steer"]);
+const OPEN_FOR_TRADE: ReadonlySet<string> = new Set([
+  "Roll",
+  "Chai",
+  "Buy",
+  "Manage",
+  "Debt",
+  "Steer",
+]);
 
 const offerTrade = (
   ctx: Context,
@@ -357,6 +373,8 @@ export const perform = (ctx: Context, id: PlayerId, action: Action): RuleError |
       return usePass(ctx, id);
     case "Steer":
       return steer(ctx, id, action.tile);
+    case "AnswerChai":
+      return chai(ctx, id, action.accept);
     case "Buy":
       return buy(ctx, id);
     case "Decline":
@@ -404,6 +422,9 @@ export const performTimeout = (ctx: Context): void => {
       return;
     case "Steer":
       perform(ctx, turn.player, { _tag: "Steer", tile: phase.tiles.at(-1) ?? 0 });
+      return;
+    case "Chai":
+      perform(ctx, turn.player, { _tag: "AnswerChai", accept: false });
       return;
     case "Buy":
       perform(ctx, turn.player, { _tag: "Decline" });

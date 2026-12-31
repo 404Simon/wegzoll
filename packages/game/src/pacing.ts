@@ -30,6 +30,11 @@ export const eventDuration = (event: GameEvent): number => {
       return 1900;
     case "CardDrawn":
       return 3200;
+    case "IncidentHappened":
+      return 3400;
+    case "ChaiAnswered":
+    case "SatOut":
+      return 1200;
     case "Built":
       return 800;
     case "Demolished":

@@ -47,6 +47,12 @@ export const patchGame = (game: Game, event: GameEvent): Game => {
       return { ...game, roadblocks: game.roadblocks.filter((tile) => tile !== event.tile) };
     case "Paid":
       return earn(earn(game, event.from, -event.amount), event.to, event.amount);
+    case "ChaiAnswered":
+      return event.accepted
+        ? withPlayer(game, event.player, () => ({ shield: true, sitsOut: true }))
+        : game;
+    case "SatOut":
+      return withPlayer(game, event.player, () => ({ sitsOut: false }));
     case "TollWaived":
       return withPlayer(game, event.player, () => ({ shield: false }));
     case "Bought":

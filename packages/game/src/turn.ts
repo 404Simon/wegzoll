@@ -23,8 +23,8 @@ const TOLL_STAGES = [
 const canBuildAnything = (ctx: Context, id: PlayerId): boolean =>
   tilesOwnedBy(ctx.game, id).some((tile) => !buildError(ctx.game, playerIn(ctx.game, id), tile));
 
-const isWaitingForBuyer = (ctx: Context): boolean =>
-  ctx.game.phase._tag === "Buy" && ctx.deadlineStale;
+const isWaitingForAnswer = ({ game, deadlineStale }: Context): boolean =>
+  (game.phase._tag === "Buy" || game.phase._tag === "Chai") && deadlineStale;
 
 export const progress = (ctx: Context): void => {
   const { game } = ctx;
@@ -37,7 +37,7 @@ export const progress = (ctx: Context): void => {
     const { turn } = game;
     const player = playerIn(game, turn.player);
     if (player.bankrupt) return nextTurn(ctx);
-    if (isWaitingForBuyer(ctx)) return;
+    if (isWaitingForAnswer(ctx)) return;
     if (turn.pendingSteps > 0) {
       const steps = turn.pendingSteps;
       turn.pendingSteps = 0;
@@ -80,6 +80,13 @@ export const nextTurn = (ctx: Context): void => {
   if (!next) return finish(ctx);
   const wrapped = players.indexOf(next) <= current;
   if (wrapped && !startRound(ctx)) return finish(ctx);
+  if (next.sitsOut) {
+    next.sitsOut = false;
+    turn.player = next.id;
+    ctx.events.push({ _tag: "SatOut", player: next.id });
+    nextTurn(ctx);
+    return;
+  }
   startTurn(ctx, next.id);
 };
 

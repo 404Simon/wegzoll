@@ -1,4 +1,4 @@
-import type { Region, Trick, Vehicle } from "@wegzoll/contracts";
+import type { Incident, Region, Trick, Vehicle } from "@wegzoll/contracts";
 
 const vehicles: Record<Vehicle, string> = {
   scooter: "Roman scooter",
@@ -32,6 +32,69 @@ const tricks: Record<Trick, { readonly name: string; readonly text: string }> = 
     text: "Buy a rival's unbuilt place for one and a half times its price.",
   },
   festival: { name: "Street festival", text: "The next toll at one of your places is doubled." },
+};
+
+const incidents: Record<Incident, { readonly title: string; readonly text: string }> = {
+  chai: { title: "Trinken chai?", text: "The boss is already holding the glass." },
+  baklava: { title: "Baklava on the house", text: "Sugar rush! Roll again." },
+  falafel: {
+    title: '"There was no falafel in it!"',
+    text: "A falafel wrap without falafel. You get half the toll off, or 30 back.",
+  },
+  frog: { title: "A frog spits on you", text: "Dry cleaning costs 20." },
+  gladiator: {
+    title: "Selfie with a gladiator",
+    text: "He only mentions the price afterwards. Pay 30.",
+  },
+  diamond: { title: "Something glitters on platform 3", text: "It's a diamond. Collect 80." },
+  saxophone: {
+    title: "You busk on the saxophone",
+    text: "People pay you 40. Some of them to stop.",
+  },
+  garden: { title: "Boat meets flower bed", text: "You steered into a garden. Pay 40." },
+  bicycle: { title: "Your bike is gone", text: "You buy it back around the corner for 25." },
+  windmill: { title: "Fresh wind from behind", text: "Roll again." },
+  punt: { title: "You fall off the punt", text: "Dry off and sit out your next turn." },
+  fog: { title: "Thick fog", text: "Nobody can find the till. Your next toll is free." },
+  stationmaster: {
+    title: "The stationmaster knows your uncle",
+    text: "He waves you through. Your next toll is free.",
+  },
+  ovation: {
+    title: "Standing ovation",
+    text: "You only asked for the toilet, but the acoustics are superb. Collect 50.",
+  },
+  lullaby: { title: "The water wheels sing you to sleep", text: "Sit out your next turn." },
+  backgammon: {
+    title: "Backgammon against the neighbourhood",
+    text: "You win 40 and get no rematch.",
+  },
+  voucher: { title: "Toilet voucher found", text: "It's worth 1. Don't spend it all at once." },
+  beer: { title: "One smoked beer too many", text: "The car stays here. Sit out your next turn." },
+  sausages: { title: "Three sausages in a bun", text: "Fortified! Roll again." },
+  platform: {
+    title: "Platform change",
+    text: "Today from platform 16, a 20 minute walk. Sit out your next turn.",
+  },
+  wine: { title: "Just a small wine tasting", text: "It turned into two crates. Pay 40." },
+  treasure: { title: "You find Lupin's treasure", text: "Collect 100 before he notices." },
+  charging: { title: "Free charging", text: "You sell the spare power for 30." },
+  lift: {
+    title: "The lift is broken",
+    text: "1,665 steps. You get half the toll off, or 30 back.",
+  },
+  balloon: { title: "A giant white balloon is chasing you", text: "Get out of here! Roll again." },
+  steamTrain: { title: "You catch the steam train", text: "Roll again." },
+  drawbridge: { title: "The bridge is up", text: "A very slow ship. Sit out your next turn." },
+  tea: {
+    title: "Tea with the stationmaster",
+    text: "Milk first, and you're friends. Your next toll is free.",
+  },
+  aurora: { title: "Northern lights", text: "Your photo sells for 50." },
+  umbrella: {
+    title: "It's raining in Bergen",
+    text: "As it does every day. An umbrella costs 20.",
+  },
 };
 
 export const en = {
@@ -147,6 +210,7 @@ export const en = {
     missing: "This match doesn't exist or was closed.",
     takeWheel: "Take the wheel",
     autopilotOn: "A bot is driving for you",
+    sitsOut: "Sits out the next turn",
     letBotDrive: (name: string) => `Let a bot drive for ${name}`,
     cash: "Cash",
     worth: "Net worth",
@@ -185,6 +249,13 @@ export const en = {
     pass: "Use a bypass",
     attempts: (count: number) => (count === 1 ? "Last attempt" : `${count} attempts left`),
   },
+  chai: {
+    accept: "Yes, please",
+    acceptText: "Next toll is free, but you sit out a turn",
+    decline: "No, thanks",
+    declineText: (toll: string) => `Pay ${toll} toll`,
+  },
+  incidents,
   steer: { title: "Steer", text: "You choose where to stop." },
   debt: {
     title: "You're short",
@@ -361,6 +432,10 @@ export const en = {
     paidPlayer: (name: string, other: string, amount: string) => `${name} paid ${other} ${amount}`,
     received: (name: string, amount: string) => `${name} received ${amount}`,
     tailwind: (name: string, amount: string) => `${name} gets a tailwind of ${amount}`,
+    incident: (name: string, title: string) => `${name}: ${title}`,
+    drankChai: (name: string) => `${name} stays for chai`,
+    refusedChai: (name: string) => `${name} has no time for chai`,
+    satOut: (name: string) => `${name} sits this turn out`,
     waived: (name: string) => `${name} dodged the toll`,
     bought: (name: string, place: string, price: string) => `${name} bought ${place} for ${price}`,
     built: (name: string, place: string) => `${name} built at ${place}`,

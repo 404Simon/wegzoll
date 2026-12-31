@@ -22,6 +22,7 @@ import {
   redeemError,
   takeoverPrice,
   tilesOwnedBy,
+  tollDue,
   tollFor,
   tradeError,
   trickError,
@@ -36,6 +37,7 @@ export interface BotMove {
 const AVERAGE_ROLL = 7;
 const MIN_TRADE_GAIN = 20;
 const FAIR_SHARE = 0.4;
+const CHAI_WORTHY_TOLL = 100;
 
 const reserveOf = (game: Game): number => (isExpress(game) ? 80 : 150);
 
@@ -259,6 +261,10 @@ const turnMove = (game: Game, player: Player): Action | undefined => {
     }
     case "Steer":
       return { _tag: "Steer", tile: steerTo(game, player, phase.tiles) };
+    case "Chai": {
+      const accept = tollDue(game, player, phase.tollRule) >= CHAI_WORTHY_TOLL;
+      return { _tag: "AnswerChai", accept };
+    }
     case "Buy": {
       const price = propertyAt(phase.tile)?.price ?? 0;
       const isBargain = valueOf(game, player, phase.tile) >= price * 1.5;

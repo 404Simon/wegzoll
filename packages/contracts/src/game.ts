@@ -1,3 +1,4 @@
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 export const Region = Schema.Literals([
@@ -97,6 +98,43 @@ export const CardId = Schema.Literals([
 ]);
 export type CardId = typeof CardId.Type;
 
+export const Incident = Schema.Literals([
+  "chai",
+  "baklava",
+  "falafel",
+  "frog",
+  "gladiator",
+  "diamond",
+  "saxophone",
+  "garden",
+  "bicycle",
+  "windmill",
+  "punt",
+  "fog",
+  "stationmaster",
+  "ovation",
+  "lullaby",
+  "backgammon",
+  "voucher",
+  "beer",
+  "sausages",
+  "platform",
+  "wine",
+  "treasure",
+  "charging",
+  "lift",
+  "balloon",
+  "steamTrain",
+  "drawbridge",
+  "tea",
+  "aurora",
+  "umbrella",
+]);
+export type Incident = typeof Incident.Type;
+
+export const TollRule = Schema.Literals(["normal", "double", "tenfold"]);
+export type TollRule = typeof TollRule.Type;
+
 export const HeadlineKind = Schema.Literals(["festival", "closure", "bonus", "sale", "payday"]);
 export type HeadlineKind = typeof HeadlineKind.Type;
 
@@ -119,6 +157,7 @@ export const Player = Schema.Struct({
   bankrupt: Schema.Boolean,
   breakdowns: Schema.Int,
   shield: Schema.Boolean,
+  sitsOut: Schema.Boolean.pipe(Schema.withDecodingDefaultKey(Effect.succeed(false))),
   tricks: Schema.Array(Schema.NullOr(Trick)),
 });
 export type Player = typeof Player.Type;
@@ -162,6 +201,7 @@ export type Standing = typeof Standing.Type;
 export const Phase = Schema.Union([
   Schema.TaggedStruct("Roll", {}),
   Schema.TaggedStruct("Steer", { tiles: Schema.Array(Tile) }),
+  Schema.TaggedStruct("Chai", { tile: Tile, tollRule: TollRule }),
   Schema.TaggedStruct("Buy", { tile: Tile }),
   Schema.TaggedStruct("Auction", {
     tile: Tile,
@@ -186,6 +226,7 @@ export const PayReason = Schema.Literals([
   "headline",
   "takeover",
   "tailwind",
+  "incident",
 ]);
 export type PayReason = typeof PayReason.Type;
 
@@ -269,6 +310,9 @@ export const GameEvent = Schema.Union([
     bids: Schema.Array(Bid),
   }),
   Schema.TaggedStruct("CardDrawn", { player: PlayerId, deck: Deck, card: CardId }),
+  Schema.TaggedStruct("IncidentHappened", { player: PlayerId, tile: Tile, incident: Incident }),
+  Schema.TaggedStruct("ChaiAnswered", { player: PlayerId, accepted: Schema.Boolean }),
+  Schema.TaggedStruct("SatOut", { player: PlayerId }),
   Schema.TaggedStruct("Built", { player: PlayerId, tile: Tile, level: Schema.Int }),
   Schema.TaggedStruct("Demolished", { player: PlayerId, tile: Tile, level: Schema.Int }),
   Schema.TaggedStruct("Mortgaged", { player: PlayerId, tile: Tile }),
@@ -302,6 +346,7 @@ export const Action = Schema.Union([
   Schema.TaggedStruct("PayJam", {}),
   Schema.TaggedStruct("UsePass", {}),
   Schema.TaggedStruct("Steer", { tile: Tile }),
+  Schema.TaggedStruct("AnswerChai", { accept: Schema.Boolean }),
   Schema.TaggedStruct("Buy", {}),
   Schema.TaggedStruct("Decline", {}),
   Schema.TaggedStruct("Bid", { amount: Money }),

@@ -109,6 +109,9 @@ export const playEventSound = (event: GameEvent, duration: number): void => {
     case "Built":
       rattle([0, 0.13, 0.26]);
       return;
+    case "IncidentHappened":
+      chord([659, 554, 740], 0.08, 0.3);
+      return;
     case "CardDrawn":
     case "TrickPlayed":
     case "HeadlineChanged":

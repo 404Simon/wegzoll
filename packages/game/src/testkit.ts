@@ -2,6 +2,7 @@ import {
   type Action,
   type Game,
   type GameEvent,
+  type Incident,
   PlayerId,
   type Settings,
   type Trick,
@@ -67,6 +68,34 @@ export const withDeeds = (
 
 export const withTrick = (game: Game, player: PlayerId, trick: Trick): Game =>
   withPlayer(game, player, { tricks: [trick] });
+
+const CRUISE: Action = {
+  _tag: "PlayTrick",
+  trick: "cruise",
+  tile: null,
+  target: null,
+  steps: null,
+};
+const RNG_ATTEMPTS = 2_000;
+
+export const driveTo = (
+  game: Game,
+  tile: number,
+  { steps = 1, incident = null }: { steps?: number; incident?: Incident | null } = {},
+): Game => {
+  const { secrets } = game;
+  if (!secrets) throw new Error("A redacted game cannot be played");
+  const id = game.turn.player;
+  const placed = withPlayer(game, id, { tile: tile - steps, tricks: ["cruise"] });
+  for (let rng = 0; rng < RNG_ATTEMPTS; rng += 1) {
+    const seeded = { ...placed, secrets: { ...secrets, rng } };
+    const outcome = applyAction(seeded, id, { ...CRUISE, steps }, 0);
+    if ("error" in outcome) throw new Error(`Cruise rejected: ${outcome.error}`);
+    const happened = outcome.events.find((event) => event._tag === "IncidentHappened");
+    if ((happened?.incident ?? null) === incident) return outcome.game;
+  }
+  throw new Error(`${incident ?? "A quiet stop"} never happens on tile ${tile}`);
+};
 
 export interface Playthrough {
   readonly game: Game;

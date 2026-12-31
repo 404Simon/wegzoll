@@ -55,6 +55,13 @@ events, and every client gets both, with other players' secrets removed. Clients
 with shared durations (`packages/game/src/pacing.ts`), so the board and the phones stay in step. Every
 change is saved, so a match resumes after a pause, a dropped connection or a server restart.
 
+## Place events
+
+Stopping at a place sometimes triggers an event before the toll or the purchase. The two snack bars
+have several, such as a chai that waives the next toll but costs a turn. Every other place and the
+rest stop have one. Effects and odds are in `packages/game/src/incidents.ts`, texts in
+`apps/web/src/i18n`.
+
 ## Express mode
 
 A match runs for 15 or 20 minutes, then everyone gets one last round and the richest driver wins.

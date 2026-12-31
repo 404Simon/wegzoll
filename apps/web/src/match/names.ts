@@ -50,6 +50,14 @@ export const describeEvent = (
         : undefined;
     case "CardDrawn":
       return text.cards[event.card];
+    case "IncidentHappened":
+      return text.log.incident(name(event.player), text.incidents[event.incident].title);
+    case "ChaiAnswered":
+      return event.accepted
+        ? text.log.drankChai(name(event.player))
+        : text.log.refusedChai(name(event.player));
+    case "SatOut":
+      return text.log.satOut(name(event.player));
     case "Built":
       return event.level === HOTEL
         ? text.log.hotel(name(event.player), place(event.tile))

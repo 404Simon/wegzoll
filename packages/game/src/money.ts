@@ -36,7 +36,7 @@ export const charge = (
   if (amount > 0) ctx.game.debts.push({ debtor, creditor, amount, reason });
 };
 
-const POT_REASONS: ReadonlySet<PayReason> = new Set(["tax", "card", "jam"]);
+const POT_REASONS: ReadonlySet<PayReason> = new Set(["tax", "card", "jam", "incident"]);
 
 export const settleNextDebt = (ctx: Context): boolean => {
   const debt = ctx.game.debts[0];

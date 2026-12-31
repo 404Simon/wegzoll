@@ -7,6 +7,7 @@ import {
   MIN_BID,
   ownerOf,
   propertyAt,
+  tollDue,
   tollFor,
 } from "@wegzoll/game";
 import { Link } from "@tanstack/react-router";
@@ -18,7 +19,7 @@ import { placeName, playerName } from "~/match/names.ts";
 import { act, command, useGame, useMatch, useMe } from "~/match/store.ts";
 import { Countdown } from "../countdown.tsx";
 import { Money } from "../money.tsx";
-import { Button } from "../ui/button.tsx";
+import { Button, ConsequenceButton } from "../ui/button.tsx";
 import { VehiclePortrait } from "../vehicle.tsx";
 import { AmountInput } from "./amount-input.tsx";
 import { DeedHero } from "./deed.tsx";
@@ -124,6 +125,29 @@ const SteerStep = ({ phase }: { readonly phase: PhaseOf<"Steer"> }) => {
           </button>
         ))}
       </div>
+    </>
+  );
+};
+
+const ChaiStep = ({ phase, me }: { readonly phase: PhaseOf<"Chai">; readonly me: Player }) => {
+  const game = useGame();
+  const text = useText();
+  const toll = tollDue(game, me, phase.tollRule);
+  const answer = (accept: boolean) => void act({ _tag: "AnswerChai", accept });
+  return (
+    <>
+      <Heading title={text.incidents.chai.title}>{text.incidents.chai.text}</Heading>
+      <DeedHero tile={phase.tile} />
+      <ConsequenceButton consequence={text.chai.acceptText} onClick={() => answer(true)}>
+        {text.chai.accept}
+      </ConsequenceButton>
+      <ConsequenceButton
+        tone="quiet"
+        consequence={toll > 0 && text.chai.declineText(formatMoney(toll))}
+        onClick={() => answer(false)}
+      >
+        {text.chai.decline}
+      </ConsequenceButton>
     </>
   );
 };
@@ -372,6 +396,8 @@ export const TurnPanel = () => {
         return isMyTurn ? <RollStep me={me} /> : waiting;
       case "Steer":
         return isMyTurn ? <SteerStep phase={phase} /> : waiting;
+      case "Chai":
+        return isMyTurn ? <ChaiStep phase={phase} me={me} /> : waiting;
       case "Buy":
         return isMyTurn ? <BuyStep phase={phase} me={me} /> : waiting;
       case "Manage":

@@ -6,6 +6,7 @@ import type {
   Region,
   RuleError,
   Standing,
+  TollRule,
   Trade,
   TradeSide,
   Trick,
@@ -84,6 +85,16 @@ export const tollFor = (game: Game, tile: number, diceTotal: number): number => 
   if (inHeadline && game.headline.kind === "closure") return 0;
   const doublings = Number(inHeadline) + Number(deed.festival);
   return Math.round(base() * game.tollFactor * 2 ** doublings);
+};
+
+export const tollDue = (game: Game, visitor: Player, rule: TollRule): number => {
+  const owner = ownerOf(game, visitor.tile);
+  if (!owner || owner === visitor.id) return 0;
+  const diceTotal = game.turn.dice ? game.turn.dice[0] + game.turn.dice[1] : 7;
+  const toll = tollFor(game, visitor.tile, diceTotal);
+  if (toll === 0) return 0;
+  if (rule === "tenfold") return Math.round(diceTotal * 10 * game.tollFactor);
+  return rule === "double" ? toll * 2 : toll;
 };
 
 export const housesLeft = (game: Game): number =>

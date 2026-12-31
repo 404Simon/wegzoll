@@ -1,11 +1,20 @@
-import type { Action, Game, PlayerId, TradeSide } from "@wegzoll/contracts";
+import {
+  type Action,
+  type Game,
+  Game as GameSchema,
+  type PlayerId,
+  type TradeSide,
+} from "@wegzoll/contracts";
+import { Schema } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 import { propertyAt, regionTiles } from "./board.ts";
+import { INCIDENT_SPOTS, INCIDENTS } from "./incidents.ts";
 import { applyAction, applyTimeout, createGame, pauseGame, resumeGame } from "./game.ts";
 import { findPlayer, ownerOf, tollFor } from "./queries.ts";
 import {
   act,
   CLASSIC,
+  driveTo,
   EXPRESS,
   newGame,
   seats,
@@ -36,12 +45,6 @@ const trick = (use: Partial<Extract<Action, { _tag: "PlayTrick" }>>): Action => 
   steps: null,
   ...use,
 });
-const driveTo = (game: Game, tile: number, steps = 1): Game => {
-  const id = current(game);
-  const placed = withPlayer(game, id, { tile: tile - steps, tricks: ["cruise"] });
-  return act(placed, id, trick({ trick: "cruise", steps }));
-};
-
 describe("turn order", () => {
   it("rejects a roll by the waiting player", () => {
     const game = newGame();
@@ -241,6 +244,102 @@ describe("the express tailwind", () => {
   });
 });
 
+describe("incidents", () => {
+  const visiting = (tile: number) => {
+    const game = newGame();
+    const [visitor, owner] = [current(game), rivalOf(game)];
+    return { visitor, owner, game: withDeeds(game, [tile], { owner }) };
+  };
+
+  it("can all happen on the board", () => {
+    const placed = Object.values(INCIDENT_SPOTS).flatMap((spot) => spot?.incidents ?? []);
+    expect(new Set(placed)).toEqual(new Set(Object.keys(INCIDENTS)));
+  });
+
+  it("offer chai before the toll and waive it for whoever stays", () => {
+    const { visitor, game } = visiting(11);
+    const offered = driveTo(game, 11, { incident: "chai" });
+    expect(offered.phase).toEqual({ _tag: "Chai", tile: 11, tollRule: "normal" });
+    const drunk = act(offered, visitor, { _tag: "AnswerChai", accept: true });
+    expect(findPlayer(drunk, visitor)).toMatchObject({ cash: 1500, shield: false, sitsOut: true });
+  });
+
+  it("keep the free toll of a chai for later when none is due", () => {
+    const offered = driveTo(newGame(), 11, { incident: "chai" });
+    const drunk = act(offered, current(offered), { _tag: "AnswerChai", accept: true });
+    expect(drunk.phase).toEqual({ _tag: "Buy", tile: 11 });
+    expect(findPlayer(drunk, current(drunk))).toMatchObject({ shield: true, sitsOut: true });
+  });
+
+  it("charge the toll when the chai is declined or time runs out", () => {
+    const { visitor, owner, game } = visiting(11);
+    const offered = driveTo({ ...game, settings: { ...CLASSIC, turnSeconds: 45 } }, 11, {
+      incident: "chai",
+    });
+    const declined = act(offered, visitor, { _tag: "AnswerChai", accept: false });
+    expect(cashOf(declined, visitor)).toBe(1490);
+    expect(cashOf(declined, owner)).toBe(1510);
+    expect(cashOf(applyTimeout(offered, offered.deadline ?? 0).game, visitor)).toBe(1490);
+  });
+
+  it("let only the guest answer", () => {
+    const offered = driveTo(newGame(), 21, { incident: "chai" });
+    const answer: Action = { _tag: "AnswerChai", accept: true };
+    expect(errorOf(offered, rivalOf(offered), answer)).toBe("not-your-turn");
+    expect(errorOf(newGame(), current(newGame()), answer)).toBe("wrong-phase");
+  });
+
+  it("halve the toll for a wrap without falafel, or refund it", () => {
+    const { visitor, owner, game } = visiting(11);
+    const paid = driveTo(game, 11, { incident: "falafel" });
+    expect([cashOf(paid, visitor), cashOf(paid, owner)]).toEqual([1495, 1505]);
+    const refunded = driveTo(newGame(), 11, { incident: "falafel" });
+    expect(cashOf(refunded, current(refunded))).toBe(1530);
+    expect(refunded.phase._tag).toBe("Buy");
+  });
+
+  it("send a driver full of baklava back to the dice", () => {
+    const { visitor, game } = visiting(21);
+    const landed = driveTo(game, 21, { incident: "baklava" });
+    expect(landed.phase._tag).toBe("Roll");
+    expect(current(landed)).toBe(visitor);
+  });
+
+  it("waive the toll in the fog", () => {
+    const { visitor, game } = visiting(14);
+    const landed = driveTo(game, 14, { incident: "fog" });
+    expect(findPlayer(landed, visitor)).toMatchObject({ cash: 1500, shield: false });
+  });
+
+  it("never fine more than a driver holds", () => {
+    const poor = withPlayer(newGame(), current(newGame()), { cash: 12 });
+    const landed = driveTo(poor, 39, { incident: "umbrella" });
+    expect(cashOf(landed, current(landed))).toBe(0);
+    expect(landed.phase).toEqual({ _tag: "Buy", tile: 39 });
+  });
+
+  it("cost exactly one turn when a driver sits out", () => {
+    const { visitor, owner, game } = visiting(34);
+    const landed = driveTo(game, 34, { incident: "drawbridge" });
+    const second = act(landed, visitor, { _tag: "EndTurn" });
+    const third = act(manage(second), owner, { _tag: "EndTurn" });
+    expect(current(third)).toBe(owner);
+    expect(third.round).toBe(landed.round + 1);
+    expect(current(act(manage(third), owner, { _tag: "EndTurn" }))).toBe(visitor);
+  });
+
+  it("load matches saved before drivers could sit out", () => {
+    const game = newGame();
+    const saved = {
+      ...game,
+      players: game.players.map((player) =>
+        Object.fromEntries(Object.entries(player).filter(([key]) => key !== "sitsOut")),
+      ),
+    };
+    expect(Schema.decodeUnknownSync(GameSchema)(saved)).toEqual(game);
+  });
+});
+
 describe("the traffic jam", () => {
   it("is left by paying the fee before rolling", () => {
     const game = newGame();
@@ -286,7 +385,7 @@ describe("trades", () => {
 describe("tricks", () => {
   it("stop a vehicle at a roadblock and clear it", () => {
     const game = { ...newGame(), roadblocks: [4] };
-    const stopped = driveTo(game, 8, 7);
+    const stopped = driveTo(game, 8, { steps: 7 });
     expect(findPlayer(stopped, current(game))?.tile).toBe(4);
     expect(stopped.roadblocks).toEqual([]);
   });

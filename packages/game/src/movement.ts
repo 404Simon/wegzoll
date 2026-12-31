@@ -1,4 +1,4 @@
-import type { Deck, PlayerId, Trick } from "@wegzoll/contracts";
+import type { Deck, Incident, PlayerId, TollRule, Trick } from "@wegzoll/contracts";
 import {
   BOARD_SIZE,
   HOTEL,
@@ -11,6 +11,7 @@ import {
 } from "./board.ts";
 import { CARDS } from "./cards.ts";
 import { type Context, enter, playerIn } from "./draft.ts";
+import { INCIDENT_SPOTS, INCIDENTS } from "./incidents.ts";
 import { charge, receive } from "./money.ts";
 import {
   activePlayers,
@@ -21,11 +22,9 @@ import {
   nextTileAfter,
   stepsBetween,
   tilesOwnedBy,
-  tollFor,
+  tollDue,
 } from "./queries.ts";
-import { pick } from "./random.ts";
-
-type TollRule = "normal" | "double" | "tenfold";
+import { pick, randomInt } from "./random.ts";
 
 export const drawTrick = (ctx: Context, id: PlayerId): void => {
   const player = playerIn(ctx.game, id);
@@ -75,10 +74,10 @@ export const drive = (
     ctx.events.push({ _tag: "RoadblockHit", player: id, tile: player.tile });
   }
   if (driven > 0 && from + driven >= BOARD_SIZE) passStart(ctx, id, player.tile === 0);
-  land(ctx, id, tollRule);
+  arrive(ctx, id, tollRule);
 };
 
-const land = (ctx: Context, id: PlayerId, tollRule: TollRule): void => {
+const land = (ctx: Context, id: PlayerId, toll: number): void => {
   const { game } = ctx;
   const player = playerIn(game, id);
   const tile = tileAt(player.tile);
@@ -86,7 +85,7 @@ const land = (ctx: Context, id: PlayerId, tollRule: TollRule): void => {
     case "street":
     case "station":
     case "utility":
-      visitProperty(ctx, id, tollRule);
+      visitProperty(ctx, id, toll);
       return;
     case "tax":
       charge(ctx, id, null, tile.amount, "tax");
@@ -110,7 +109,7 @@ const land = (ctx: Context, id: PlayerId, tollRule: TollRule): void => {
   }
 };
 
-const visitProperty = (ctx: Context, id: PlayerId, tollRule: TollRule): void => {
+const visitProperty = (ctx: Context, id: PlayerId, toll: number): void => {
   const { game } = ctx;
   const player = playerIn(game, id);
   const deed = game.deeds[player.tile];
@@ -119,15 +118,6 @@ const visitProperty = (ctx: Context, id: PlayerId, tollRule: TollRule): void => 
     enter(ctx, { _tag: "Buy", tile: player.tile });
     return;
   }
-  if (deed.owner === id) return;
-  const diceTotal = game.turn.dice ? game.turn.dice[0] + game.turn.dice[1] : 7;
-  const tollByRule = () => {
-    const toll = tollFor(game, player.tile, diceTotal);
-    if (toll === 0) return 0;
-    if (tollRule === "tenfold") return Math.round(diceTotal * 10 * game.tollFactor);
-    return tollRule === "double" ? toll * 2 : toll;
-  };
-  const toll = tollByRule();
   if (toll === 0) return;
   if (player.shield) {
     player.shield = false;
@@ -136,6 +126,69 @@ const visitProperty = (ctx: Context, id: PlayerId, tollRule: TollRule): void => 
   }
   deed.festival = false;
   charge(ctx, id, deed.owner, toll, "toll");
+};
+
+const incidentAt = (ctx: Context, id: PlayerId): Incident | undefined => {
+  const { tile, shield } = playerIn(ctx.game, id);
+  const spot = INCIDENT_SPOTS[tile];
+  if (!spot || randomInt(ctx, spot.odds) > 0) return undefined;
+  const wouldMatter = (incident: Incident): boolean => {
+    const { kind } = INCIDENTS[incident];
+    if (kind === "rollAgain") return !ctx.game.turn.rollAgain;
+    return shield ? kind !== "chai" && kind !== "freeToll" : true;
+  };
+  const [first, ...others] = spot.incidents.filter(wouldMatter);
+  return first && pick(ctx, [first, ...others]);
+};
+
+const arrive = (ctx: Context, id: PlayerId, tollRule: TollRule): void => {
+  const incident = incidentAt(ctx, id);
+  const player = playerIn(ctx.game, id);
+  const toll = tollDue(ctx.game, player, tollRule);
+  if (!incident) {
+    land(ctx, id, toll);
+    return;
+  }
+  ctx.events.push({ _tag: "IncidentHappened", player: id, tile: player.tile, incident });
+  const effect = INCIDENTS[incident];
+  switch (effect.kind) {
+    case "chai":
+      enter(ctx, { _tag: "Chai", tile: player.tile, tollRule });
+      return;
+    case "cash":
+      if (effect.amount > 0) receive(ctx, id, effect.amount, "incident");
+      else charge(ctx, id, null, Math.min(player.cash, -effect.amount), "incident");
+      break;
+    case "halfToll":
+      if (toll === 0) receive(ctx, id, effect.refund, "incident");
+      land(ctx, id, Math.round(toll / 2));
+      return;
+    case "freeToll":
+      player.shield = true;
+      break;
+    case "rollAgain":
+      ctx.game.turn.rollAgain = true;
+      break;
+    case "sitOut":
+      player.sitsOut = true;
+      break;
+  }
+  land(ctx, id, toll);
+};
+
+export const answerChai = (
+  ctx: Context,
+  id: PlayerId,
+  tollRule: TollRule,
+  accepted: boolean,
+): void => {
+  const player = playerIn(ctx.game, id);
+  ctx.events.push({ _tag: "ChaiAnswered", player: id, accepted });
+  if (accepted) {
+    player.shield = true;
+    player.sitsOut = true;
+  }
+  land(ctx, id, tollDue(ctx.game, player, tollRule));
 };
 
 const drawCard = (ctx: Context, id: PlayerId, deck: Deck): void => {

@@ -1,6 +1,6 @@
 import type { Player } from "@wegzoll/contracts";
 import { netWorth } from "@wegzoll/game";
-import { Bot, ShieldCheck, Siren, Wand } from "lucide-react";
+import { Armchair, Bot, ShieldCheck, Siren, Wand } from "lucide-react";
 import { useText } from "~/i18n/index.ts";
 import { command, useGame, useView } from "~/match/store.ts";
 import { GroupDots } from "../game/places.tsx";
@@ -27,6 +27,7 @@ const PlayerRow = ({ player }: { readonly player: Player }) => {
             {player.jam > 0 && (
               <Siren className="size-3.5 text-halt" aria-label={text.tiles.jam.name} />
             )}
+            {player.sitsOut && <Armchair className="size-3.5" aria-label={text.game.sitsOut} />}
             {player.shield && (
               <ShieldCheck
                 className="size-3.5 text-highway"

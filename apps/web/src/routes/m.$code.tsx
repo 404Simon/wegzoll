@@ -3,7 +3,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Schema } from "effect";
 import { type ReactNode, useEffect, useState } from "react";
 import { DeedDialog } from "~/components/game/deed.tsx";
-import { hideDeed } from "~/components/game/selection.ts";
+import { PlayerDialog } from "~/components/game/player-dialog.tsx";
+import { hideDeed, hidePlayer } from "~/components/game/selection.ts";
 import { Spotlight } from "~/components/game/spotlight.tsx";
 import { BoardView } from "~/components/match/board-view.tsx";
 import { Controller } from "~/components/match/controller.tsx";
@@ -45,11 +46,18 @@ const Table = () => {
   const isCompact = useIsCompact();
   const status = useMatch((state) => state.view?.status);
   useWakeLock();
-  useEffect(() => hideDeed, []);
+  useEffect(
+    () => () => {
+      hideDeed();
+      hidePlayer();
+    },
+    [],
+  );
   return (
     <>
       {isCompact ? <Controller /> : <BoardView />}
       <Spotlight />
+      <PlayerDialog />
       <DeedDialog />
       {status === "paused" && <PauseScreen />}
     </>

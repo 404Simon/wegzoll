@@ -26,6 +26,7 @@ import { act, useGame, useMatch, useMe } from "~/match/store.ts";
 import { Money } from "../money.tsx";
 import { ConsequenceButton } from "../ui/button.tsx";
 import { Dialog } from "../ui/dialog.tsx";
+import { Stat } from "../ui/stat.tsx";
 import { hideDeed, useSelection } from "./selection.ts";
 
 export const bandColor = (property: Property): string => {
@@ -238,7 +239,7 @@ const PropertyDetails = ({
           ))}
         </tbody>
       </table>
-      <dl className="grid grid-cols-3 gap-2 pt-3 text-center text-xs font-semibold text-gravel">
+      <dl className="grid grid-cols-3 gap-2 pt-3">
         {(
           [
             [text.deed.price, property.price],
@@ -248,12 +249,9 @@ const PropertyDetails = ({
         ).map(
           ([label, amount]) =>
             amount !== null && (
-              <div key={label} className="rounded-lg bg-verge px-1 pt-2 pb-1.5">
-                <dt>{label}</dt>
-                <dd className="pt-0.5 text-base font-extrabold text-ink">
-                  <Money amount={amount} />
-                </dd>
-              </div>
+              <Stat key={label} label={label}>
+                <Money amount={amount} />
+              </Stat>
             ),
         )}
       </dl>

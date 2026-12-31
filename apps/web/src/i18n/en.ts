@@ -340,6 +340,7 @@ export const en = {
     redeem: (price: string) => `Redeem for ${price}`,
     mortgaged: "Mortgaged",
     none: "You don't own any places yet.",
+    noneOf: (name: string) => `${name} doesn't own any places yet.`,
     station: "Station",
     works: "Utility",
   },

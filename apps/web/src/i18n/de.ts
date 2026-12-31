@@ -309,6 +309,7 @@ export const de: Dictionary = {
     redeem: (price) => `Für ${price} auslösen`,
     mortgaged: "Hypothek",
     none: "Dir gehört noch kein Ort.",
+    noneOf: (name) => `${name} gehört noch kein Ort.`,
     station: "Bahnhof",
     works: "Versorgungswerk",
   },

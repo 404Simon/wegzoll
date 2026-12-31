@@ -10,7 +10,7 @@ import {
 } from "@wegzoll/game";
 import { Hotel, House } from "lucide-react";
 import { useText } from "~/i18n/index.ts";
-import { useGame } from "~/match/store.ts";
+import { useGame, useMe } from "~/match/store.ts";
 import { bandColor, PlacePortrait } from "./deed.tsx";
 import { showDeed } from "./selection.ts";
 
@@ -76,9 +76,14 @@ export const PlaceGrid = ({ player }: { readonly player: Player }) => {
   const game = useGame();
   const text = useText();
   const owned = tilesOwnedBy(game, player.id);
-  const isManaging = game.turn.player === player.id;
+  const isMine = useMe()?.id === player.id;
+  const isManaging = isMine && game.turn.player === player.id;
   if (owned.length === 0) {
-    return <p className="py-6 text-center font-medium text-gravel">{text.deed.none}</p>;
+    return (
+      <p className="py-6 text-center font-medium text-gravel">
+        {isMine ? text.deed.none : text.deed.noneOf(player.name)}
+      </p>
+    );
   }
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">

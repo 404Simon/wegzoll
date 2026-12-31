@@ -45,7 +45,7 @@ export const NumberPlate = ({
   detail,
   children,
 }: NumberPlateProps) => (
-  <div
+  <span
     className={`number-plate flex min-h-14 w-full items-stretch overflow-hidden transition ${isFaded ? "opacity-55 grayscale" : ""} ${isActive ? "animate-pulse-ring" : ""}`}
   >
     <span className="flex w-8 shrink-0 flex-col items-center justify-end bg-highway pb-1 text-[11px] leading-none font-extrabold text-white">
@@ -58,5 +58,5 @@ export const NumberPlate = ({
       {detail && <span className="pt-0.5 text-xs font-semibold text-gravel">{detail}</span>}
     </span>
     {children && <span className="flex shrink-0 items-center gap-1.5 pr-3">{children}</span>}
-  </div>
+  </span>
 );

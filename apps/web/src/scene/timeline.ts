@@ -25,6 +25,10 @@ export class Timeline {
   #now = 0;
   #tweens: Array<Tween> = [];
 
+  get isBusy(): boolean {
+    return this.#tweens.length > 0;
+  }
+
   add(duration: number, update: (value: number) => void, options: TweenOptions = {}): void {
     const { delay = 0, ease = easeOut, done } = options;
     this.#tweens.push({ startsAt: this.#now + delay, duration, ease, update, done });

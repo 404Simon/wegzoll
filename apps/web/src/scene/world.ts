@@ -44,6 +44,7 @@ import { Timeline } from "./timeline.ts";
 import { Traffic } from "./traffic.ts";
 
 const MAX_FRAME_SECONDS = 0.1;
+const CALM_SHADOW_MS = 100;
 const CONFETTI_COLORS = ["#e5403a", "#f5c211", "#3a86dc", "#3a9d4c", "#ffffff", "#f07f1e"];
 const CLICK_TOLERANCE = 6;
 
@@ -114,6 +115,7 @@ export class World {
   readonly #abort = new AbortController();
   #insets: Insets = { left: 0, right: 0, top: 0, bottom: 0 };
   #hasSynced = false;
+  #shadowsDrawnAt = -CALM_SHADOW_MS;
 
   static async create(host: HTMLElement, options: WorldOptions): Promise<World> {
     await Promise.all([
@@ -130,6 +132,7 @@ export class World {
     this.#renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     this.#renderer.setPixelRatio(Math.min(window.devicePixelRatio, options.isCompact ? 1.75 : 2));
     this.#renderer.shadowMap.enabled = true;
+    this.#renderer.shadowMap.autoUpdate = false;
     this.#renderer.shadowMap.type = PCFShadowMap;
     this.#renderer.toneMapping = NeutralToneMapping;
     this.#renderer.toneMappingExposure = 0.92;
@@ -302,7 +305,14 @@ export class World {
     return landmarks;
   }
 
+  #refreshShadows(time: number, isMoving: boolean): void {
+    if (!isMoving && time - this.#shadowsDrawnAt < CALM_SHADOW_MS) return;
+    this.#shadowsDrawnAt = time;
+    this.#renderer.shadowMap.needsUpdate = true;
+  }
+
   #frame(time: number): void {
+    const isMoving = this.#timeline.isBusy || this.#atmosphere.isChanging;
     this.#timer.update(time);
     const seconds = Math.min(this.#timer.getDelta(), MAX_FRAME_SECONDS);
     const elapsed = this.#timer.getElapsed();
@@ -316,6 +326,7 @@ export class World {
     if (flying) this.#rig.aim(flightShot(this.#traffic.positionOf(flying)));
     if (driving) this.#rig.aim(followShot(this.#traffic.positionOf(driving)));
     this.#rig.advance(seconds);
+    this.#refreshShadows(time, isMoving);
     this.#renderer.render(this.#scene, this.#rig.camera);
     this.#placeDriverTag();
   }

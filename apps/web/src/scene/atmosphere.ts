@@ -18,6 +18,7 @@ import { Kit } from "./kit.ts";
 import { materials } from "./materials.ts";
 
 const CLOUD_CLEARANCE = 17;
+const HOUR_TOLERANCE = 0.0005;
 
 interface Mood {
   readonly zenith: string;
@@ -161,6 +162,10 @@ export class Atmosphere {
     this.#apply();
   }
 
+  get isChanging(): boolean {
+    return Math.abs(this.#targetHour - this.#hour) >= HOUR_TOLERANCE;
+  }
+
   setHour(hour: number, immediately = false): void {
     this.#targetHour = hour;
     if (immediately) {
@@ -176,7 +181,7 @@ export class Atmosphere {
       cloud.position.y += Math.sin(elapsed * 0.4 + index * 2) * 0.0009;
       cloud.position.x += Math.sin(elapsed * 0.09 + index * 1.7) * 0.0016;
     }
-    if (Math.abs(this.#targetHour - this.#hour) < 0.0005) return;
+    if (!this.isChanging) return;
     this.#hour += (this.#targetHour - this.#hour) * Math.min(1, seconds * 0.7);
     this.#apply();
   }
@@ -202,6 +207,7 @@ export class Atmosphere {
     const lights = mix(from.lights, to.lights, amount);
     materials.glow.emissiveIntensity = lights * 1.7;
     materials.beam.opacity = lights * 0.55;
+    materials.beam.visible = lights > 0;
   }
 }
 

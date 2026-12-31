@@ -1,0 +1,18 @@
+services:
+  wegzoll:
+    image: ghcr.io/404simon/wegzoll:latest
+    container_name: wegzoll
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      SECURE_COOKIES: "true"
+    volumes:
+      - ./data:/data
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    name: ${WEGZOLL_PROXY_NETWORK:-pangolin}
+    external: true

@@ -23,6 +23,11 @@ Open <http://localhost:4400>. Phones on the same network join by scanning the QR
 
 Migrations run on start. Back up the database file to back up everything.
 
+## Host it
+
+To play over the internet, run the image `ghcr.io/404simon/wegzoll` behind an HTTPS proxy such as
+Pangolin. [docs/deployment.md](docs/deployment.md) has the steps.
+
 ## Develop
 
 | Command            | What it does                                           |

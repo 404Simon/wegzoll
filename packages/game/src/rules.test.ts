@@ -300,6 +300,16 @@ describe("tricks", () => {
     expect(cashOf(taken, owner)).toBe(1500 + (propertyAt(39)?.price ?? 0) * 1.5);
   });
 
+  it("use up the roll that paying out of the jam grants", () => {
+    const start = newGame(EXPRESS);
+    const id = current(start);
+    const jammed = withPlayer(withTrick(start, id, "cruise"), id, { tile: 10, jam: 1 });
+    const freed = act(jammed, id, { _tag: "PayJam" });
+    const parked = act(freed, id, trick({ trick: "cruise", steps: 10 }));
+    expect(findPlayer(parked, id)?.tile).toBe(20);
+    expect(parked.phase._tag === "Roll" && current(parked) === id).toBe(false);
+  });
+
   it("stay secret from everyone else", () => {
     const game = newGame(EXPRESS);
     const [me, rival] = [current(game), rivalOf(game)];

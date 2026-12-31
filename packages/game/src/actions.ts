@@ -262,6 +262,7 @@ const playTrick = (ctx: Context, id: PlayerId, use: TrickUse): RuleError | undef
       break;
     }
     case "cruise":
+      game.turn.rollAgain = false;
       game.turn.pendingSteps = use.steps ?? 0;
       progress(ctx);
       break;

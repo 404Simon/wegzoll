@@ -118,6 +118,25 @@
   pointer-events: none;
 }
 
+.driver-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 4px 10px 1px;
+  border-radius: 8px;
+  background: var(--color-ink);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 30%);
+  color: white;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.driver-tag:empty {
+  display: none;
+}
+
 .scene-label {
   position: absolute;
   top: 0;

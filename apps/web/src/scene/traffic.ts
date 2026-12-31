@@ -96,6 +96,10 @@ export class Traffic {
     return this.#driving;
   }
 
+  get active(): PlayerId | undefined {
+    return this.#active;
+  }
+
   get flying(): PlayerId | undefined {
     return this.#flying;
   }

@@ -109,6 +109,7 @@ export class World {
   readonly #dice: Dice;
   readonly #parts: ReadonlyArray<MovingPart>;
   readonly #labels = document.createElement("div");
+  readonly #driverTag = document.createElement("div");
   readonly #resizer: ResizeObserver;
   readonly #abort = new AbortController();
   #insets: Insets = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -134,6 +135,8 @@ export class World {
     this.#renderer.toneMappingExposure = 0.92;
     this.#renderer.domElement.className = "scene-canvas";
     this.#labels.className = "scene-labels";
+    this.#driverTag.className = "driver-tag";
+    this.#labels.append(this.#driverTag);
     host.append(this.#renderer.domElement, this.#labels);
 
     const environment = new PMREMGenerator(this.#renderer);
@@ -178,6 +181,8 @@ export class World {
   sync(game: Game): void {
     this.#properties.sync(game);
     this.#traffic.sync(game);
+    this.#driverTag.textContent =
+      game.players.find((player) => player.id === this.#traffic.active)?.name ?? "";
     this.#properties.mark(game.phase._tag === "Steer" ? game.phase.tiles : []);
     if (this.#hasSynced) return;
     this.#hasSynced = true;
@@ -312,6 +317,7 @@ export class World {
     if (driving) this.#rig.aim(followShot(this.#traffic.positionOf(driving)));
     this.#rig.advance(seconds);
     this.#renderer.render(this.#scene, this.#rig.camera);
+    this.#placeDriverTag();
   }
 
   #resize(): void {
@@ -402,11 +408,20 @@ export class World {
   }
 
   #labelPlayer(id: PlayerId, text: string, tone: "gain" | "loss"): void {
-    this.#effects.label(text, tone, () => {
-      const at = this.#traffic.positionOf(id);
-      at.y += this.#traffic.heightOf(id) + 0.25;
-      return this.#project(at);
-    });
+    this.#effects.label(text, tone, () => this.#projectAbove(id));
+  }
+
+  #placeDriverTag(): void {
+    const { active } = this.#traffic;
+    if (active === undefined) return;
+    const { x, y } = this.#projectAbove(active);
+    this.#driverTag.style.translate = `calc(${x}px - 50%) calc(${y}px - 100%)`;
+  }
+
+  #projectAbove(id: PlayerId): Vector3 {
+    const at = this.#traffic.positionOf(id);
+    at.y += this.#traffic.heightOf(id) + 0.25;
+    return this.#project(at);
   }
 
   #project(point: Vector3): Vector3 {

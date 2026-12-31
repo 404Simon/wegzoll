@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vp run --parallel --filter './apps/*' dev",
     "build": "vp run --filter './apps/*' build",
+    "bundle": "mkdir -p image/data && bun compile --trim --asset apps/web/dist --asset apps/server/drizzle --outfile image/wegzoll apps/server/src/main.ts",
     "start": "node apps/server/dist/main.mjs",
     "check": "effect-tsgo vp check",
     "fix": "effect-tsgo vp check --fix",

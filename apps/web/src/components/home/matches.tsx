@@ -115,8 +115,8 @@ export const Matches = () => {
   };
 
   return (
-    <div className="grid gap-6">
-      <section className="grid gap-3">
+    <div className="grid grid-cols-1 gap-6">
+      <section className="grid grid-cols-1 gap-3">
         <h2 className="text-xl font-extrabold">{text.home.newMatch}</h2>
         <ModePicker settings={settings} onChange={setSettings} />
         <Button disabled={isCreating} onClick={() => void create()}>
@@ -126,10 +126,10 @@ export const Matches = () => {
         <JoinByCode />
         <ScanButton />
       </section>
-      <section className="grid gap-3">
+      <section className="grid grid-cols-1 gap-3">
         <h2 className="text-xl font-extrabold">{text.home.yourMatches}</h2>
         {matches?.length === 0 && <p className="text-gravel">{text.home.noMatches}</p>}
-        <ul className="grid gap-2">
+        <ul className="grid grid-cols-1 gap-2">
           {matches?.map((match) => (
             <MatchRow key={match.code} match={match} />
           ))}

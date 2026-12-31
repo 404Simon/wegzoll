@@ -1,11 +1,24 @@
 import type { Player } from "@wegzoll/contracts";
 import { netWorth } from "@wegzoll/game";
-import { Armchair, Bot, ShieldCheck, Siren, Wand } from "lucide-react";
+import { Armchair, Bot, type LucideIcon, ShieldCheck, Siren, Wand } from "lucide-react";
 import { useText } from "~/i18n/index.ts";
 import { command, useGame, useView } from "~/match/store.ts";
 import { GroupDots } from "../game/places.tsx";
 import { CountingMoney, Money } from "../money.tsx";
 import { NumberPlate } from "../vehicle.tsx";
+
+const Badge = ({
+  icon: Icon,
+  children,
+}: {
+  readonly icon: LucideIcon;
+  readonly children: string;
+}) => (
+  <span className="flex items-center gap-1 rounded bg-halt px-1 pt-0.5 text-[11px] font-bold text-white">
+    <Icon className="-mt-0.5 size-3" />
+    {children}
+  </span>
+);
 
 const PlayerRow = ({ player }: { readonly player: Player }) => {
   const game = useGame();
@@ -24,10 +37,8 @@ const PlayerRow = ({ player }: { readonly player: Player }) => {
         detail={
           <span className="flex items-center gap-1.5">
             {isDrivenByBot && <Bot className="size-3.5" aria-label={text.lobby.bot} />}
-            {player.jam > 0 && (
-              <Siren className="size-3.5 text-halt" aria-label={text.tiles.jam.name} />
-            )}
-            {player.sitsOut && <Armchair className="size-3.5" aria-label={text.game.sitsOut} />}
+            {player.jam > 0 && <Badge icon={Siren}>{text.tiles.jam.name}</Badge>}
+            {player.sitsOut && <Badge icon={Armchair}>{text.game.sitsOut}</Badge>}
             {player.shield && (
               <ShieldCheck
                 className="size-3.5 text-highway"

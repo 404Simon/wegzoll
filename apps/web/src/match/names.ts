@@ -1,5 +1,5 @@
 import type { Game, GameEvent, PlayerId } from "@wegzoll/contracts";
-import { type BoardTile, HOTEL, isProperty, tileAt } from "@wegzoll/game";
+import { BOARD_SIZE, type BoardTile, HOTEL, isProperty, JAM_TILE, tileAt } from "@wegzoll/game";
 import type { Dictionary } from "~/i18n/index.ts";
 import { formatMoney } from "~/lib/money.ts";
 
@@ -13,6 +13,17 @@ export const placeName = (text: Dictionary, tile: number): string => tileName(te
 export const playerName = (game: Game, id: PlayerId | null): string =>
   game.players.find((player) => player.id === id)?.name ?? "";
 
+export const payReason = (
+  text: Dictionary,
+  game: Game,
+  event: Extract<GameEvent, { _tag: "Paid" }>,
+): string => {
+  const visitor = game.players.find((player) => player.id === event.from);
+  return event.reason === "toll" && visitor
+    ? text.log.tollAt(placeName(text, visitor.tile))
+    : text.payReasons[event.reason];
+};
+
 export const describeEvent = (
   text: Dictionary,
   game: Game,
@@ -23,8 +34,12 @@ export const describeEvent = (
   switch (event._tag) {
     case "Rolled":
       return text.log.rolled(name(event.player), event.dice.join(" + "));
-    case "Drove":
-      return text.log.drove(name(event.player), place((event.from + event.steps + 40) % 40));
+    case "Drove": {
+      const tile = (event.from + event.steps + BOARD_SIZE) % BOARD_SIZE;
+      return tile === JAM_TILE
+        ? text.log.passedJam(name(event.player))
+        : text.log.drove(name(event.player), place(tile));
+    }
     case "Towed":
       return text.log.towed(name(event.player));
     case "Swapped":
@@ -33,9 +48,9 @@ export const describeEvent = (
       return text.log.roadblock(name(event.player), place(event.tile));
     case "Paid": {
       const amount = formatMoney(event.amount);
-      if (event.reason === "tailwind") return text.log.tailwind(name(event.to), amount);
-      if (event.from === null) return text.log.received(name(event.to), amount);
-      if (event.to === null) return text.log.paidBank(name(event.from), amount);
+      const reason = text.payReasons[event.reason];
+      if (event.from === null) return text.log.received(name(event.to), amount, reason);
+      if (event.to === null) return text.log.paidBank(name(event.from), amount, reason);
       return event.reason === "toll"
         ? text.log.paidToll(name(event.from), name(event.to), amount)
         : text.log.paidPlayer(name(event.from), name(event.to), amount);
@@ -68,6 +83,10 @@ export const describeEvent = (
       return text.log.mortgaged(name(event.player), place(event.tile));
     case "Redeemed":
       return text.log.redeemed(name(event.player), place(event.tile));
+    case "AuctionStarted":
+      return text.log.auctionStarted(place(event.tile));
+    case "TrickDrawn":
+      return text.log.drewTrick(name(event.player));
     case "TrickPlayed":
       return text.log.trick(name(event.player), text.tricks.items[event.trick].name);
     case "HeadlineChanged":

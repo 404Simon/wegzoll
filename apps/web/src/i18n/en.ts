@@ -1,4 +1,4 @@
-import type { Incident, Region, Trick, Vehicle } from "@wegzoll/contracts";
+import type { Incident, PayReason, Region, Trick, Vehicle } from "@wegzoll/contracts";
 
 const vehicles: Record<Vehicle, string> = {
   scooter: "Roman scooter",
@@ -97,6 +97,19 @@ const incidents: Record<Incident, { readonly title: string; readonly text: strin
   },
 };
 
+const payReasons: Record<PayReason, string> = {
+  toll: "Toll",
+  tax: "Tax",
+  card: "Card",
+  start: "Passed Start",
+  jam: "Way out of the jam",
+  pot: "Rest stop pot",
+  headline: "Headline",
+  takeover: "Takeover",
+  tailwind: "Tailwind for last place",
+  incident: "Incident",
+};
+
 export const en = {
   tagline: "Drive the road, buy the places, collect the toll.",
   intro:
@@ -192,7 +205,6 @@ export const en = {
     finalRound: "Final round",
     yourTurn: "Your turn",
     turnOf: (name: string) => `${name}'s turn`,
-    driving: "On the road",
     roll: "Roll the dice",
     rollAgain: "Doubles! Roll again",
     endTurn: "End turn",
@@ -210,8 +222,14 @@ export const en = {
     missing: "This match doesn't exist or was closed.",
     takeWheel: "Take the wheel",
     autopilotOn: "A bot is driving for you",
-    sitsOut: "Sits out the next turn",
+    sitsOut: "Sits out",
     letBotDrive: (name: string) => `Let a bot drive for ${name}`,
+    rolls: (name: string) => `${name} rolls`,
+    bank: "Bank",
+    goal: {
+      classic: "Buy places and collect tolls until everyone else is broke.",
+      express: "Buy places and collect tolls. Whoever owns the most at the end wins.",
+    },
     cash: "Cash",
     worth: "Net worth",
     pot: "Rest stop pot",
@@ -223,10 +241,16 @@ export const en = {
     buy: (price: string) => `Buy for ${price}`,
     auction: "Send to auction",
     skip: "Drive on",
+    earns: (toll: string) => `Everyone who stops here pays you ${toll} or more`,
+    missing: (count: number, region: string) =>
+      `${count === 1 ? "1 more place" : `${count} more places`} in ${region} and you can build`,
+    completes: (region: string) => `This lets you build in ${region}`,
+    auctionText: "Everyone may bid, you too",
     tooDear: "Not enough cash. Mortgage something or decline.",
   },
   auction: {
     title: "Auction",
+    why: (name: string) => `${name} didn't want it. Who does?`,
     noBid: "No bids yet",
     highest: (name: string) => `${name} leads`,
     raise: (amount: string) => `+${amount}`,
@@ -244,7 +268,9 @@ export const en = {
   },
   jam: {
     title: "Stuck in traffic",
-    text: "Roll doubles to get out, or pay your way past.",
+    rollText: "Doubles get you out",
+    lastRollText: (amount: string) => `Doubles, or you pay ${amount} and drive on`,
+    payText: "Out right away, then roll",
     pay: (amount: string) => `Pay ${amount}`,
     pass: "Use a bypass",
     attempts: (count: number) => (count === 1 ? "Last attempt" : `${count} attempts left`),
@@ -256,12 +282,33 @@ export const en = {
     declineText: (toll: string) => `Pay ${toll} toll`,
   },
   incidents,
-  steer: { title: "Steer", text: "You choose where to stop." },
+  steer: {
+    title: "Where to?",
+    buy: "For sale",
+    yours: "Yours",
+    card: "Draw a card",
+    jam: "Just passing",
+  },
+  turbo: {
+    plus1: "+1",
+    plus2: "+2",
+    plus3: "+3",
+    steer: "Pick your stop",
+    express: "Then on to the next free place",
+  },
+  manage: { title: "Anything else?", build: "You can build here" },
+  waiting: {
+    steer: (name: string) => `${name} is picking a stop`,
+    chai: (name: string) => `${name} has been offered chai`,
+    buy: (name: string, place: string) => `${name} is thinking about buying ${place}`,
+    manage: (name: string) => `${name} may still build or trade`,
+  },
+  payReasons,
   debt: {
-    title: "You're short",
+    title: (creditor: string, amount: string) => `You owe ${creditor} ${amount}`,
     owes: (name: string, amount: string) => `${name} owes ${amount}`,
     missing: (amount: string) => `${amount} missing`,
-    text: "Sell buildings, mortgage places or trade. The bill is paid as soon as you have enough.",
+    text: "Tap a place to turn it into cash",
     giveUp: "Declare bankruptcy",
     breakdown: "Call roadside assistance",
     breakdownText: "Your places go back on the market and you restart with 800.",
@@ -282,6 +329,10 @@ export const en = {
     unowned: "Unowned",
     build: (price: string) => `Build for ${price}`,
     demolish: (price: string) => `Sell building for ${price}`,
+    buildText: (toll: string) => `Toll goes up to ${toll}`,
+    demolishText: (toll: string) => `Toll drops to ${toll}`,
+    mortgageText: "Cash now, but no toll until you redeem it",
+    redeemText: "Brings in tolls again",
     mortgage: (price: string) => `Mortgage for ${price}`,
     redeem: (price: string) => `Redeem for ${price}`,
     mortgaged: "Mortgaged",
@@ -309,7 +360,9 @@ export const en = {
   tricks: {
     title: "Tricks",
     none: "No tricks. You draw one for doubles and for passing Start.",
-    hint: "One trick per turn, before you roll.",
+    hint: "Playable on your turn, before you roll. One per turn.",
+    play: "Play it",
+    drawn: (name: string) => `New trick: ${name}`,
     chooseTile: "Choose a place",
     chooseSpace: "Choose a space",
     choosePlayer: "Choose a driver",
@@ -334,6 +387,16 @@ export const en = {
     bonus: () => ({ title: "Fuel rebate", text: "Every driver gets 100." }),
     sale: () => ({ title: "Builders' sale", text: "Buildings cost half this round." }),
     payday: () => ({ title: "Payday", text: "Passing Start pays double this round." }),
+  },
+  signs: {
+    towed: { title: "Off to the traffic jam", text: "Roll doubles or pay 50 to get out." },
+    bankrupt: { title: "Bankrupt", text: "The trip ends here." },
+    brokeDown: {
+      title: "Breakdown",
+      text: "All places go back on the market. Restart with 800.",
+    },
+    waived: { title: "Toll-free", text: "This toll is waived." },
+    satOut: { title: "Sits this turn out" },
   },
   tolls: {
     raised: (factor: number) => ({
@@ -391,7 +454,11 @@ export const en = {
   tiles: {
     start: { name: "Start", text: "Collect 200 every time you pass." },
     jam: { name: "Traffic jam", text: "Just passing through, unless you were towed here." },
-    rest: { name: "Rest stop", text: "Stretch your legs. Nothing to pay." },
+    rest: {
+      name: "Rest stop",
+      text: "Stretch your legs. Nothing to pay.",
+      pot: (amount: string) => `Whoever stops here takes the pot: ${amount}.`,
+    },
     tow: { name: "No stopping", text: "Your vehicle is flown straight to the traffic jam." },
     radio: { name: "Traffic radio", text: "Draw a radio card." },
     postcard: { name: "Postcard", text: "Draw a postcard." },
@@ -433,15 +500,21 @@ export const en = {
   log: {
     rolled: (name: string, dice: string) => `${name} rolled ${dice}`,
     drove: (name: string, place: string) => `${name} reached ${place}`,
+    passedJam: (name: string) => `${name} drives past the traffic jam`,
     towed: (name: string) => `${name} was flown to the traffic jam`,
     swapped: (name: string, other: string) => `${name} swapped places with ${other}`,
     roadblock: (name: string, place: string) => `${name} hit the roadblock at ${place}`,
     paidToll: (name: string, owner: string, amount: string) =>
       `${name} paid ${owner} ${amount} toll`,
-    paidBank: (name: string, amount: string) => `${name} paid ${amount}`,
+    paidBank: (name: string, amount: string, reason: string) =>
+      `${name} paid ${amount} (${reason})`,
     paidPlayer: (name: string, other: string, amount: string) => `${name} paid ${other} ${amount}`,
-    received: (name: string, amount: string) => `${name} received ${amount}`,
-    tailwind: (name: string, amount: string) => `${name} gets a tailwind of ${amount}`,
+    received: (name: string, amount: string, reason: string) =>
+      `${name} received ${amount} (${reason})`,
+    tollAt: (place: string) => `Toll: ${place}`,
+    auctionStarted: (place: string) => `${place} is up for auction`,
+    drewCard: (name: string, deck: string) => `${name} draws a card: ${deck}`,
+    drewTrick: (name: string) => `${name} drew a trick`,
     incident: (name: string, title: string) => `${name}: ${title}`,
     drankChai: (name: string) => `${name} stays for chai`,
     refusedChai: (name: string) => `${name} has no time for chai`,
@@ -506,6 +579,10 @@ export const en = {
       {
         title: "Out of money",
         text: "Sell buildings, mortgage places or trade. If that isn't enough, everything goes to the driver you owe.",
+      },
+      {
+        title: "Surprises",
+        text: "Sometimes something happens where you stop: a chai, a mishap, a lucky find. It comes before the toll or the purchase.",
       },
       {
         title: "Express",

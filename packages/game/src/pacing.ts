@@ -1,4 +1,10 @@
-import type { GameEvent } from "@wegzoll/contracts";
+import type { GameEvent, PayReason } from "@wegzoll/contracts";
+
+const PAYMENT_DURATIONS: Partial<Record<PayReason, number>> = {
+  toll: 1900,
+  card: 900,
+  headline: 400,
+};
 
 export const driveDuration = (steps: number): number => Math.min(500 + Math.abs(steps) * 270, 4600);
 
@@ -17,9 +23,9 @@ export const eventDuration = (event: GameEvent): number => {
     case "RoadblockHit":
       return 700;
     case "Paid":
-      return event.reason === "start" ? 500 : 900;
+      return PAYMENT_DURATIONS[event.reason] ?? 1300;
     case "TollWaived":
-      return 900;
+      return 1600;
     case "Bought":
       return 1100;
     case "Dealt":
@@ -40,7 +46,7 @@ export const eventDuration = (event: GameEvent): number => {
     case "Demolished":
       return 400;
     case "TrickDrawn":
-      return 300;
+      return 1700;
     case "TrickPlayed":
       return 1900;
     case "HeadlineChanged":

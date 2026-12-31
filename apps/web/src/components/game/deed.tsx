@@ -1,11 +1,15 @@
-import type { Game } from "@wegzoll/contracts";
+import type { Game, PlayerId } from "@wegzoll/contracts";
 import {
+  type BoardTile,
   buildCost,
   buildError,
+  controlsRegion,
   demolishError,
   findPlayer,
   HOTEL,
   isExpress,
+  isProperty,
+  levelOf,
   mortgageError,
   mortgageValue,
   type Property,
@@ -18,9 +22,9 @@ import { type Dictionary, useText } from "~/i18n/index.ts";
 import { formatMoney } from "~/lib/money.ts";
 import { REGION_COLORS, VEHICLE_COLORS } from "~/lib/palette.ts";
 import { tileName } from "~/match/names.ts";
-import { act, useGame, useMe } from "~/match/store.ts";
+import { act, useGame, useMatch, useMe } from "~/match/store.ts";
 import { Money } from "../money.tsx";
-import { Button } from "../ui/button.tsx";
+import { ConsequenceButton } from "../ui/button.tsx";
 import { Dialog } from "../ui/dialog.tsx";
 import { hideDeed, useSelection } from "./selection.ts";
 
@@ -61,6 +65,16 @@ export const PlacePortrait = ({
   />
 );
 
+const GROUP_ROW = -1;
+
+const activeRow = (game: Game, tile: number, owner: PlayerId): number => {
+  const property = propertyAt(tile);
+  const level = levelOf(game, tile);
+  const isGroupRate =
+    level === 0 && property?.kind === "street" && controlsRegion(game, owner, property.region);
+  return isGroupRate ? GROUP_ROW : level;
+};
+
 const tollRows = (
   text: Dictionary,
   game: Game,
@@ -71,7 +85,11 @@ const tollRows = (
       const [bare, ...built] = property.tolls;
       return [
         [text.deed.toll, formatMoney(bare), 0],
-        [isExpress(game) ? text.deed.controlled : text.deed.group, formatMoney(bare * 2), -1],
+        [
+          isExpress(game) ? text.deed.controlled : text.deed.group,
+          formatMoney(bare * 2),
+          GROUP_ROW,
+        ],
         ...built.map(
           (toll, index) =>
             [
@@ -124,10 +142,15 @@ const DeedActions = ({ tile }: { readonly tile: number }) => {
     game.turn.player === me.id && ["Roll", "Buy", "Manage"].includes(game.phase._tag);
   const isMyDebt = game.phase._tag === "Debt" && game.debts[0]?.debtor === me.id;
   const canManage = isMyTurn || isMyDebt;
+  const tolls = property.kind === "street" ? property.tolls : [];
+  const groupToll = (tolls[0] ?? 0) * 2;
+  const tollAt = (level: number) => formatMoney(level === 0 ? groupToll : (tolls[level] ?? 0));
+  const level = levelOf(game, tile);
   const actions = [
     {
       isPossible: isMyTurn && !buildError(game, me, tile),
       label: text.deed.build(formatMoney(buildCost(game, tile))),
+      consequence: text.deed.buildText(tollAt(level + 1)),
       action: { _tag: "Build", tile },
       tone: "primary",
     },
@@ -136,30 +159,38 @@ const DeedActions = ({ tile }: { readonly tile: number }) => {
       label: text.deed.demolish(
         formatMoney(property.kind === "street" ? property.buildCost / 2 : 0),
       ),
+      consequence: text.deed.demolishText(tollAt(level - 1)),
       action: { _tag: "Demolish", tile },
       tone: "quiet",
     },
     {
       isPossible: canManage && !mortgageError(game, me, tile),
       label: text.deed.mortgage(formatMoney(mortgageValue(tile))),
+      consequence: text.deed.mortgageText,
       action: { _tag: "Mortgage", tile },
       tone: "quiet",
     },
     {
       isPossible: canManage && !redeemError(game, me, tile),
       label: text.deed.redeem(formatMoney(redeemCost(tile))),
+      consequence: text.deed.redeemText,
       action: { _tag: "Redeem", tile },
       tone: "secondary",
     },
   ] as const;
   return (
-    <div className="grid gap-2 pt-4 empty:hidden">
+    <div className="grid gap-2 pb-4 empty:hidden">
       {actions
         .filter((candidate) => candidate.isPossible)
-        .map(({ label, action, tone }) => (
-          <Button key={action._tag} tone={tone} onClick={() => void act(action)}>
+        .map(({ label, consequence, action, tone }) => (
+          <ConsequenceButton
+            key={action._tag}
+            tone={tone}
+            consequence={consequence}
+            onClick={() => void act(action)}
+          >
             {label}
-          </Button>
+          </ConsequenceButton>
         ))}
     </div>
   );
@@ -176,6 +207,7 @@ const PropertyDetails = ({
   const text = useText();
   const deed = game.deeds[tile];
   const owner = findPlayer(game, deed?.owner ?? null);
+  const currentRow = owner && activeRow(game, tile, owner.id);
   return (
     <>
       <DeedHero tile={tile} />
@@ -192,12 +224,13 @@ const PropertyDetails = ({
           </span>
         )}
       </p>
+      <DeedActions tile={tile} />
       <table className="w-full text-[15px]">
         <tbody>
           {tollRows(text, game, property).map(([label, toll, level]) => (
             <tr
               key={label}
-              className={`border-t border-kerb ${owner && level === deed?.level ? "bg-town/35 font-extrabold" : "font-medium"}`}
+              className={`border-t border-kerb ${property.kind === "street" && level === currentRow ? "bg-town/35 font-extrabold" : "font-medium"}`}
             >
               <td className="py-1.5 pl-2">{label}</td>
               <td className="py-1.5 pr-2 text-right">{toll}</td>
@@ -224,9 +257,18 @@ const PropertyDetails = ({
             ),
         )}
       </dl>
-      <DeedActions tile={tile} />
     </>
   );
+};
+
+const describeTile = (
+  text: Dictionary,
+  board: Exclude<BoardTile, Property>,
+  pot: number,
+): string => {
+  if (board.kind === "tax") return text.tiles[board.tax].text;
+  if (board.kind === "rest" && pot > 0) return text.tiles.rest.pot(formatMoney(pot));
+  return text.tiles[board.kind].text;
 };
 
 export const DeedDialog = () => {
@@ -234,16 +276,13 @@ export const DeedDialog = () => {
   const text = useText();
   const board = tile === null ? undefined : tileAt(tile);
   const property = tile === null ? undefined : propertyAt(tile);
+  const pot = useMatch((state) => state.game?.pot ?? 0);
   const title = board ? (property ? kindLabel(text, property) : tileName(text, board)) : "";
   return (
     <Dialog title={title} isOpen={tile !== null} onClose={hideDeed}>
       {tile !== null && property && <PropertyDetails tile={tile} property={property} />}
-      {board && !property && (
-        <p className="pb-2 text-lg leading-snug">
-          {board.kind === "tax"
-            ? text.tiles[board.tax].text
-            : text.tiles[board.kind as Exclude<typeof board.kind, Property["kind"] | "tax">].text}
-        </p>
+      {board && !isProperty(board) && (
+        <p className="pb-2 text-lg leading-snug">{describeTile(text, board, pot)}</p>
       )}
     </Dialog>
   );

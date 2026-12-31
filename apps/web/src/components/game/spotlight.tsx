@@ -1,22 +1,33 @@
-import type { Game, GameEvent } from "@wegzoll/contracts";
-import { propertyAt } from "@wegzoll/game";
-import { Megaphone, MoonStar, Radio, ServerCrash, Stamp, Timer } from "lucide-react";
+import type { Game, GameEvent, Player, PlayerId } from "@wegzoll/contracts";
+import { findPlayer, propertyAt } from "@wegzoll/game";
+import {
+  Armchair,
+  Megaphone,
+  MoonStar,
+  Radio,
+  ServerCrash,
+  ShieldCheck,
+  Siren,
+  Stamp,
+  Timer,
+  Wrench,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { type Dictionary, useText } from "~/i18n/index.ts";
 import { formatMoney } from "~/lib/money.ts";
+import { usePreferences } from "~/lib/preferences.ts";
 import { headlineText, placeName, playerName } from "~/match/names.ts";
-import { useMatch } from "~/match/store.ts";
+import { useMatch, useMe } from "~/match/store.ts";
+import { VehiclePortrait } from "../vehicle.tsx";
 import { PlacePortrait } from "./deed.tsx";
 import { TRICK_ICONS } from "./tricks.tsx";
 
 const Sign = ({
   icon,
-  kicker,
   title,
   text,
 }: {
   readonly icon: ReactNode;
-  readonly kicker?: string;
   readonly title: string;
   readonly text?: string;
 }) => (
@@ -25,7 +36,6 @@ const Sign = ({
       {icon}
     </span>
     <span>
-      {kicker && <span className="block text-sm font-semibold text-white/80">{kicker}</span>}
       <span className="block pt-0.5 text-2xl leading-tight font-extrabold text-balance">
         {title}
       </span>
@@ -35,7 +45,7 @@ const Sign = ({
 );
 
 const RadioCard = ({ text, body }: { readonly text: Dictionary; readonly body: string }) => (
-  <div className="w-88 max-w-full animate-flip rounded-2xl bg-asphalt p-5 text-white shadow-2xl ring-4 ring-white">
+  <div className="w-88 max-w-full animate-flip rounded-2xl bg-asphalt p-5 pt-6 text-white shadow-2xl ring-4 ring-white">
     <div className="flex items-center justify-between border-b-2 border-white/20 pb-3">
       <span className="flex items-center gap-2 pt-0.5 font-bold text-town">
         <Radio className="-mt-1 size-6" />
@@ -84,20 +94,16 @@ const Postcard = ({
 
 const IncidentPoster = ({
   event,
-  game,
   text,
 }: {
   readonly event: Extract<GameEvent, { _tag: "IncidentHappened" }>;
-  readonly game: Game;
   readonly text: Dictionary;
 }) => {
   const { title, text: body } = text.incidents[event.incident];
   return (
     <div className="w-96 max-w-full animate-rise rounded-2xl bg-paper p-5 text-center shadow-2xl ring-4 ring-town">
       {propertyAt(event.tile) && <PlacePortrait tile={event.tile} className="mx-auto h-28" />}
-      <p className="pt-2 text-sm font-semibold text-gravel">
-        {playerName(game, event.player)}, {placeName(text, event.tile)}
-      </p>
+      <p className="pt-2 text-sm font-semibold text-gravel">{placeName(text, event.tile)}</p>
       <p className="py-1 text-2xl leading-tight font-extrabold text-balance">{title}</p>
       <p className="text-lg leading-snug font-medium text-balance">{body}</p>
     </div>
@@ -141,7 +147,30 @@ const AuctionResult = ({
   </div>
 );
 
-const spotlightFor = (event: GameEvent, game: Game, text: Dictionary): ReactNode => {
+const ActorTag = ({
+  player,
+  isViewer,
+}: {
+  readonly player: Player;
+  readonly isViewer: boolean;
+}) => {
+  const text = useText();
+  return (
+    <span className="number-plate relative z-10 -mb-3 flex animate-rise items-center gap-1 pr-4 pl-2">
+      <VehiclePortrait vehicle={player.vehicle} className="size-11" />
+      <span className="pt-1 text-xl leading-none font-extrabold">
+        {isViewer ? text.lobby.you : player.name}
+      </span>
+    </span>
+  );
+};
+
+const spotlightFor = (
+  event: GameEvent,
+  game: Game,
+  text: Dictionary,
+  viewer: PlayerId | null,
+): ReactNode => {
   switch (event._tag) {
     case "CardDrawn":
       return event.deck === "radio" ? (
@@ -154,21 +183,35 @@ const spotlightFor = (event: GameEvent, game: Game, text: Dictionary): ReactNode
         />
       );
     case "IncidentHappened":
-      return <IncidentPoster event={event} game={game} text={text} />;
+      return <IncidentPoster event={event} text={text} />;
     case "AuctionEnded":
       return <AuctionResult event={event} game={game} text={text} />;
     case "TrickPlayed": {
       const Icon = TRICK_ICONS[event.trick];
       const { name, text: body } = text.tricks.items[event.trick];
+      return <Sign icon={<Icon className="size-8" />} title={name} text={body} />;
+    }
+    case "TrickDrawn": {
+      if (event.trick === null || event.player !== viewer) return null;
+      const Icon = TRICK_ICONS[event.trick];
+      const { name, text: body } = text.tricks.items[event.trick];
       return (
-        <Sign
-          icon={<Icon className="size-8" />}
-          kicker={playerName(game, event.player)}
-          title={name}
-          text={body}
-        />
+        <Sign icon={<Icon className="size-8" />} title={text.tricks.drawn(name)} text={body} />
       );
     }
+    case "TollWaived":
+      return <Sign icon={<ShieldCheck className="size-8" />} {...text.signs.waived} />;
+    case "SatOut":
+      return <Sign icon={<Armchair className="size-8" />} {...text.signs.satOut} />;
+    case "Towed":
+      return <Sign icon={<Siren className="size-8" />} {...text.signs.towed} />;
+    case "WentBankrupt":
+      return (
+        <Sign
+          icon={<Wrench className="size-8" />}
+          {...(event.out ? text.signs.bankrupt : text.signs.brokeDown)}
+        />
+      );
     case "HeadlineChanged": {
       const headline = headlineText(text, event.headline);
       return <Sign icon={<Megaphone className="size-8" />} {...headline} />;
@@ -185,16 +228,22 @@ const spotlightFor = (event: GameEvent, game: Game, text: Dictionary): ReactNode
 export const Spotlight = () => {
   const current = useMatch((state) => state.current);
   const game = useMatch((state) => state.game);
+  const me = useMe();
+  const isSharedScreen = usePreferences((state) => state.isSharedScreen);
   const text = useText();
   if (!current || !game) return null;
-  const content = spotlightFor(current.event, game, text);
+  const { event } = current;
+  const viewer = isSharedScreen ? null : (me?.id ?? null);
+  const content = spotlightFor(event, game, text, viewer);
   if (!content) return null;
+  const actor = "player" in event ? findPlayer(game, event.player) : undefined;
   return (
     <div
       key={current.id}
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 top-[16%] z-30 flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 top-[14%] z-30 flex flex-col items-center px-4"
     >
+      {actor && <ActorTag player={actor} isViewer={actor.id === viewer} />}
       {content}
     </div>
   );

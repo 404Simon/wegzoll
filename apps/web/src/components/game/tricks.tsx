@@ -60,7 +60,11 @@ const TargetPicker = ({
 
   switch (trick) {
     case "shield":
-      return null;
+      return (
+        <Button className="w-full" disabled={!isAllowed({})} onClick={() => void choose({})}>
+          {text.tricks.play}
+        </Button>
+      );
     case "cruise":
       return (
         <>
@@ -149,10 +153,6 @@ export const TrickHand = ({ player }: { readonly player: Player }) => {
     !game.turn.trickPlayed &&
     player.jam === 0;
   const hand = player.tricks.filter((trick) => trick !== null);
-  const start = (trick: Trick) => {
-    if (trick === "shield") void play({ ...BLANK, trick });
-    else setOpen(trick);
-  };
   return (
     <section aria-label={text.tricks.title}>
       <h3 className="pb-2 text-sm font-bold text-gravel">{text.tricks.title}</h3>
@@ -166,10 +166,8 @@ export const TrickHand = ({ player }: { readonly player: Player }) => {
               <button
                 key={`${trick}-${hand.slice(0, index).filter((other) => other === trick).length}`}
                 type="button"
-                disabled={!canPlay}
-                title={text.tricks.items[trick].text}
-                onClick={() => start(trick)}
-                className="flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-xl bg-highway px-1.5 py-2 text-center text-white shadow-[inset_0_0_0_3px_var(--color-highway),inset_0_0_0_4.5px_white] transition hover:brightness-110 disabled:opacity-45"
+                onClick={() => setOpen(trick)}
+                className={`flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-xl bg-highway px-1.5 py-2 text-center text-white shadow-[inset_0_0_0_3px_var(--color-highway),inset_0_0_0_4.5px_white] transition hover:brightness-110 ${canPlay ? "" : "opacity-55"}`}
               >
                 <Icon className="size-7 text-town" strokeWidth={2.4} />
                 <span className="text-[13px] leading-tight font-bold">
@@ -180,9 +178,6 @@ export const TrickHand = ({ player }: { readonly player: Player }) => {
           })}
         </div>
       )}
-      {canPlay && hand.length > 0 && (
-        <p className="pt-2 text-xs font-medium text-gravel">{text.tricks.hint}</p>
-      )}
       <Dialog
         title={open ? text.tricks.items[open].name : ""}
         isOpen={open !== null}
@@ -191,7 +186,11 @@ export const TrickHand = ({ player }: { readonly player: Player }) => {
         {open && (
           <>
             <p className="pb-3 text-lg leading-snug">{text.tricks.items[open].text}</p>
-            <TargetPicker trick={open} player={player} onDone={() => setOpen(null)} />
+            {canPlay ? (
+              <TargetPicker trick={open} player={player} onDone={() => setOpen(null)} />
+            ) : (
+              <p className="rounded-xl bg-verge px-4 py-3 font-semibold">{text.tricks.hint}</p>
+            )}
             <Button tone="quiet" className="mt-4 w-full" onClick={() => setOpen(null)}>
               {text.tricks.cancel}
             </Button>

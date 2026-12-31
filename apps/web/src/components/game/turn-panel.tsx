@@ -1,17 +1,27 @@
-import type { Game, Phase, Player } from "@wegzoll/contracts";
+import type { Phase, Player } from "@wegzoll/contracts";
 import {
   activePlayers,
+  type BoardTile,
+  buildError,
+  controlSize,
+  demolishError,
   findPlayer,
   isExpress,
+  isProperty,
   JAM_FEE,
   MIN_BID,
+  mortgageError,
   ownerOf,
+  type Property,
   propertyAt,
+  regionTiles,
+  tileAt,
+  tilesOwnedBy,
   tollDue,
   tollFor,
 } from "@wegzoll/game";
 import { Link } from "@tanstack/react-router";
-import { Dices, Flag } from "lucide-react";
+import { Dices, Flag, Trophy } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useText } from "~/i18n/index.ts";
 import { formatMoney } from "~/lib/money.ts";
@@ -23,17 +33,12 @@ import { Button, ConsequenceButton } from "../ui/button.tsx";
 import { VehiclePortrait } from "../vehicle.tsx";
 import { AmountInput } from "./amount-input.tsx";
 import { DeedHero } from "./deed.tsx";
+import { Narration } from "./narration.tsx";
+import { phaseSeconds } from "./phase-seconds.ts";
+import { PlaceTile } from "./places.tsx";
+import { showDeed } from "./selection.ts";
 
 type PhaseOf<Tag extends Phase["_tag"]> = Extract<Phase, { _tag: Tag }>;
-
-const OPEN_AUCTION_SECONDS = 8;
-const SEALED_AUCTION_SECONDS = 15;
-
-const phaseSeconds = (game: Game): number => {
-  if (game.phase._tag === "Auction") return OPEN_AUCTION_SECONDS;
-  if (game.phase._tag === "SealedAuction") return SEALED_AUCTION_SECONDS;
-  return game.settings.turnSeconds;
-};
 
 const Heading = ({
   title,
@@ -59,57 +64,92 @@ const Heading = ({
 const RollStep = ({ me }: { readonly me: Player }) => {
   const game = useGame();
   const text = useText();
-  const isJammed = me.jam > 0;
+  if (me.jam === 0) {
+    return (
+      <>
+        <Heading title={text.game.yourTurn} />
+        <Button size="large" className="w-full" onClick={() => void act({ _tag: "Roll" })}>
+          <Dices className="-mt-1 size-7" />
+          {game.turn.rollAgain && game.turn.doubles > 0 ? text.game.rollAgain : text.game.roll}
+        </Button>
+      </>
+    );
+  }
+  const fee = formatMoney(JAM_FEE);
   return (
     <>
-      <Heading title={isJammed ? text.jam.title : text.game.yourTurn}>
-        {isJammed && `${text.jam.text} ${text.jam.attempts(me.jam)}.`}
-      </Heading>
-      <Button size="large" className="w-full" onClick={() => void act({ _tag: "Roll" })}>
-        <Dices className="-mt-1 size-7" />
-        {game.turn.rollAgain && game.turn.doubles > 0 ? text.game.rollAgain : text.game.roll}
-      </Button>
-      {isJammed && (
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            tone="secondary"
-            disabled={me.cash < JAM_FEE}
-            onClick={() => void act({ _tag: "PayJam" })}
-          >
-            {text.jam.pay(formatMoney(JAM_FEE))}
-          </Button>
-          <Button
-            tone="secondary"
-            disabled={me.passes === 0}
-            onClick={() => void act({ _tag: "UsePass" })}
-          >
-            {text.jam.pass}
-          </Button>
-        </div>
+      <Heading title={text.jam.title}>{text.jam.attempts(me.jam)}</Heading>
+      <ConsequenceButton
+        consequence={me.jam === 1 ? text.jam.lastRollText(fee) : text.jam.rollText}
+        onClick={() => void act({ _tag: "Roll" })}
+      >
+        <Dices className="-mt-1 size-6" />
+        {text.game.roll}
+      </ConsequenceButton>
+      <ConsequenceButton
+        tone="secondary"
+        consequence={text.jam.payText}
+        disabled={me.cash < JAM_FEE}
+        onClick={() => void act({ _tag: "PayJam" })}
+      >
+        {text.jam.pay(fee)}
+      </ConsequenceButton>
+      {me.passes > 0 && (
+        <ConsequenceButton
+          tone="secondary"
+          consequence={text.jam.payText}
+          onClick={() => void act({ _tag: "UsePass" })}
+        >
+          {text.jam.pass}
+        </ConsequenceButton>
       )}
     </>
   );
 };
 
-const SteerStep = ({ phase }: { readonly phase: PhaseOf<"Steer"> }) => {
+const SpaceHint = ({ space }: { readonly space: Exclude<BoardTile, Property> }) => {
+  const text = useText();
+  switch (space.kind) {
+    case "tow":
+      return <span className="text-halt">{text.signs.towed.title}</span>;
+    case "tax":
+      return (
+        <span className="flex gap-1.5 text-halt">
+          {text.payReasons.tax}
+          <Money amount={space.amount} />
+        </span>
+      );
+    case "radio":
+    case "postcard":
+      return text.steer.card;
+    case "jam":
+      return text.steer.jam;
+    default:
+      return null;
+  }
+};
+
+const SteerHint = ({ tile }: { readonly tile: number }) => {
   const game = useGame();
   const text = useText();
-  const hint = (tile: number) => {
-    const property = propertyAt(tile);
-    if (!property) return null;
-    const owner = ownerOf(game, tile);
-    if (!owner) return <Money amount={property.price} />;
-    if (owner === game.turn.player) return text.lobby.you;
-    const [first, second] = game.turn.dice ?? [0, 0];
-    return (
-      <span className="text-halt">
-        −<Money amount={tollFor(game, tile, first + second)} />
-      </span>
-    );
-  };
+  const board = tileAt(tile);
+  if (!isProperty(board)) return <SpaceHint space={board} />;
+  const owner = ownerOf(game, tile);
+  if (owner === game.turn.player) return text.steer.yours;
+  const [first, second] = game.turn.dice ?? [0, 0];
+  return (
+    <span className={`flex gap-1.5 ${owner ? "text-halt" : ""}`}>
+      {owner ? text.payReasons.toll : text.steer.buy}
+      <Money amount={owner ? tollFor(game, tile, first + second) : board.price} />
+    </span>
+  );
+};
+
+const SteerStep = ({ phase }: { readonly phase: PhaseOf<"Steer"> }) => {
+  const text = useText();
   return (
     <>
-      <Heading title={text.steer.title}>{text.steer.text}</Heading>
+      <Heading title={text.steer.title} />
       <div className="grid gap-2">
         {phase.tiles.map((tile) => (
           <button
@@ -119,8 +159,8 @@ const SteerStep = ({ phase }: { readonly phase: PhaseOf<"Steer"> }) => {
             className="flex min-h-14 items-center justify-between gap-3 rounded-xl bg-highway px-4 text-left text-lg font-bold text-white shadow-[inset_0_0_0_3px_var(--color-highway),inset_0_0_0_4.5px_white] hover:brightness-110"
           >
             <span className="pt-0.5">{placeName(text, tile)}</span>
-            <span className="rounded-lg bg-white px-2 pt-1 pb-0.5 text-sm text-ink empty:hidden">
-              {hint(tile)}
+            <span className="shrink-0 rounded-lg bg-white px-2 pt-1 pb-0.5 text-sm text-ink empty:hidden">
+              <SteerHint tile={tile} />
             </span>
           </button>
         ))}
@@ -152,23 +192,84 @@ const ChaiStep = ({ phase, me }: { readonly phase: PhaseOf<"Chai">; readonly me:
   );
 };
 
+const GroupProgress = ({ tile, me }: { readonly tile: number; readonly me: Player }) => {
+  const game = useGame();
+  const text = useText();
+  const property = propertyAt(tile);
+  if (property?.kind !== "street") return null;
+  const { region } = property;
+  const held = regionTiles(region).filter((other) => ownerOf(game, other) === me.id).length;
+  const missing = controlSize(game, region) - held - 1;
+  if (missing < 0) return null;
+  return (
+    <p className="text-[15px] leading-snug font-semibold text-gravel">
+      {missing === 0
+        ? text.buy.completes(text.regions[region])
+        : text.buy.missing(missing, text.regions[region])}
+    </p>
+  );
+};
+
 const BuyStep = ({ phase, me }: { readonly phase: PhaseOf<"Buy">; readonly me: Player }) => {
   const game = useGame();
   const text = useText();
-  const price = propertyAt(phase.tile)?.price ?? 0;
+  const property = propertyAt(phase.tile);
+  const price = property?.price ?? 0;
   const canPay = me.cash >= price;
+  const firstToll = property?.kind === "street" ? property.tolls[0] : 25;
   return (
     <>
       <Heading title={text.buy.title}>{!canPay && text.buy.tooDear}</Heading>
       <DeedHero tile={phase.tile} />
-      <div className="grid grid-cols-[1.35fr_1fr] gap-2">
-        <Button disabled={!canPay} onClick={() => void act({ _tag: "Buy" })}>
-          {text.buy.buy(formatMoney(price))}
-        </Button>
-        <Button tone="quiet" onClick={() => void act({ _tag: "Decline" })}>
-          {game.settings.auctions ? text.buy.auction : text.buy.skip}
-        </Button>
+      <GroupProgress tile={phase.tile} me={me} />
+      <ConsequenceButton
+        disabled={!canPay}
+        consequence={property?.kind !== "utility" && text.buy.earns(formatMoney(firstToll))}
+        onClick={() => void act({ _tag: "Buy" })}
+      >
+        {text.buy.buy(formatMoney(price))}
+      </ConsequenceButton>
+      <ConsequenceButton
+        tone="quiet"
+        consequence={game.settings.auctions && text.buy.auctionText}
+        onClick={() => void act({ _tag: "Decline" })}
+      >
+        {game.settings.auctions ? text.buy.auction : text.buy.skip}
+      </ConsequenceButton>
+    </>
+  );
+};
+
+const PlacePicks = ({
+  tiles,
+  label,
+}: {
+  readonly tiles: ReadonlyArray<number>;
+  readonly label: string;
+}) =>
+  tiles.length > 0 && (
+    <div className="grid gap-2">
+      <p className="font-semibold text-gravel">{label}</p>
+      <div className="grid grid-cols-3 gap-2">
+        {tiles.map((tile) => (
+          <PlaceTile key={tile} tile={tile} onSelect={showDeed} />
+        ))}
       </div>
+    </div>
+  );
+
+const ManageStep = ({ me }: { readonly me: Player }) => {
+  const game = useGame();
+  const text = useText();
+  const buildable = tilesOwnedBy(game, me.id).filter((tile) => !buildError(game, me, tile));
+  return (
+    <>
+      <Heading title={text.manage.title} />
+      <PlacePicks tiles={buildable} label={text.manage.build} />
+      <Button size="large" className="w-full" onClick={() => void act({ _tag: "EndTurn" })}>
+        <Flag className="-mt-1 size-6" />
+        {text.game.endTurn}
+      </Button>
     </>
   );
 };
@@ -187,7 +288,9 @@ const AuctionStep = ({
   const isLeading = me !== undefined && phase.bidder === me.id;
   return (
     <>
-      <Heading title={text.auction.title} />
+      <Heading title={text.auction.title}>
+        {me?.id !== game.turn.player && text.auction.why(playerName(game, game.turn.player))}
+      </Heading>
       <DeedHero tile={phase.tile} />
       <div className="flex min-h-14 items-center justify-between rounded-xl bg-verge px-4">
         <span className="flex items-center gap-2 font-semibold">
@@ -270,32 +373,28 @@ const DebtStep = ({ me }: { readonly me: Player | undefined }) => {
   const game = useGame();
   const text = useText();
   const debt = game.debts[0];
-  if (!debt) return null;
-  const isMine = debt.debtor === me?.id;
-  const debtor = findPlayer(game, debt.debtor);
-  const missing = Math.max(0, debt.amount - (debtor?.cash ?? 0));
+  const debtor = debt && findPlayer(game, debt.debtor);
+  if (!debt || !debtor) return null;
+  const amount = formatMoney(debt.amount);
+  if (debtor.id !== me?.id) return <Heading title={text.debt.owes(debtor.name, amount)} />;
+  const creditor = findPlayer(game, debt.creditor)?.name ?? text.game.bank;
+  const sellable = tilesOwnedBy(game, me.id).filter(
+    (tile) => !mortgageError(game, me, tile) || !demolishError(game, me, tile),
+  );
   return (
     <>
-      <Heading
-        title={
-          isMine ? text.debt.title : text.debt.owes(debtor?.name ?? "", formatMoney(debt.amount))
-        }
+      <Heading title={text.debt.title(creditor, amount)}>{text.payReasons[debt.reason]}</Heading>
+      <p className="rounded-xl bg-halt px-4 pt-3 pb-2 text-center text-xl font-extrabold text-white">
+        {text.debt.missing(formatMoney(debt.amount - me.cash))}
+      </p>
+      <PlacePicks tiles={sellable} label={text.debt.text} />
+      <ConsequenceButton
+        tone="quiet"
+        consequence={isExpress(game) && text.debt.breakdownText}
+        onClick={() => void act({ _tag: "GiveUp" })}
       >
-        {isMine && text.debt.text}
-      </Heading>
-      {isMine && (
-        <>
-          <p className="rounded-xl bg-halt px-4 pt-3 pb-2 text-center text-xl font-extrabold text-white">
-            {text.debt.missing(formatMoney(missing))}
-          </p>
-          <Button tone="quiet" onClick={() => void act({ _tag: "GiveUp" })}>
-            {isExpress(game) ? text.debt.breakdown : text.debt.giveUp}
-          </Button>
-          {isExpress(game) && (
-            <p className="text-center text-sm font-medium text-gravel">{text.debt.breakdownText}</p>
-          )}
-        </>
-      )}
+        {isExpress(game) ? text.debt.breakdown : text.debt.giveUp}
+      </ConsequenceButton>
     </>
   );
 };
@@ -344,20 +443,6 @@ const OverStep = ({ phase }: { readonly phase: PhaseOf<"Over"> }) => {
   );
 };
 
-const WaitStep = ({ phrase }: { readonly phrase: string }) => {
-  const game = useGame();
-  const driver = findPlayer(game, game.turn.player);
-  if (!driver) return null;
-  return (
-    <div className="flex items-center gap-3">
-      <VehiclePortrait vehicle={driver.vehicle} className="size-16" />
-      <div className="min-w-0 grow">
-        <Heading title={phrase} />
-      </div>
-    </div>
-  );
-};
-
 export const TurnPanel = () => {
   const game = useGame();
   const isSettled = useMatch((state) => state.isSettled);
@@ -369,20 +454,16 @@ export const TurnPanel = () => {
   if (me?.autopilot) {
     return (
       <div className="grid gap-3">
-        <WaitStep phrase={text.game.autopilotOn} />
+        <Heading title={text.game.autopilotOn} />
+        <Narration />
         <Button onClick={() => void command({ _tag: "SetAutopilot", seat: me.id, on: false })}>
           {text.game.takeWheel}
         </Button>
       </div>
     );
   }
-  const waiting = (
-    <WaitStep
-      phrase={isMyTurn ? text.game.driving : text.game.turnOf(playerName(game, game.turn.player))}
-    />
-  );
   const step = () => {
-    if (!isSettled) return waiting;
+    if (!isSettled) return <Narration />;
     switch (phase._tag) {
       case "Auction":
         return <AuctionStep phase={phase} me={me} />;
@@ -393,26 +474,26 @@ export const TurnPanel = () => {
       case "Over":
         return <OverStep phase={phase} />;
       case "Roll":
-        return isMyTurn ? <RollStep me={me} /> : waiting;
+        return isMyTurn ? <RollStep me={me} /> : <Narration />;
       case "Steer":
-        return isMyTurn ? <SteerStep phase={phase} /> : waiting;
+        return isMyTurn ? <SteerStep phase={phase} /> : <Narration />;
       case "Chai":
-        return isMyTurn ? <ChaiStep phase={phase} me={me} /> : waiting;
+        return isMyTurn ? <ChaiStep phase={phase} me={me} /> : <Narration />;
       case "Buy":
-        return isMyTurn ? <BuyStep phase={phase} me={me} /> : waiting;
+        return isMyTurn ? <BuyStep phase={phase} me={me} /> : <Narration />;
       case "Manage":
-        return isMyTurn ? (
-          <>
-            <Heading title={text.game.yourTurn} />
-            <Button size="large" className="w-full" onClick={() => void act({ _tag: "EndTurn" })}>
-              <Flag className="-mt-1 size-6" />
-              {text.game.endTurn}
-            </Button>
-          </>
-        ) : (
-          waiting
-        );
+        return isMyTurn ? <ManageStep me={me} /> : <Narration />;
     }
   };
-  return <div className="grid gap-3">{step()}</div>;
+  return (
+    <div className="grid gap-3">
+      {step()}
+      {game.round === 1 && (
+        <p className="flex items-center gap-2 border-t border-kerb pt-3 text-sm leading-snug font-semibold text-gravel">
+          <Trophy className="size-5 shrink-0 text-town-deep" />
+          {text.game.goal[game.settings.mode]}
+        </p>
+      )}
+    </div>
+  );
 };

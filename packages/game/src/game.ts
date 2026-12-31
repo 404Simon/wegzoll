@@ -14,7 +14,7 @@ import { cardsOf } from "./cards.ts";
 import { type Context, openContext } from "./draft.ts";
 import { eventsDuration } from "./pacing.ts";
 import { tradeError } from "./queries.ts";
-import { drawTrick } from "./movement.ts";
+import { randomTrick } from "./movement.ts";
 import { shuffle } from "./random.ts";
 import { startTurn } from "./turn.ts";
 
@@ -135,8 +135,7 @@ const dealOpeningHands = (ctx: Context, tiles: ReadonlyArray<number>): void => {
     ctx.events.push({ _tag: "Dealt", player: player.id, tile });
   }
   for (const player of players) {
-    drawTrick(ctx, player.id);
-    drawTrick(ctx, player.id);
+    player.tricks.push(randomTrick(ctx), randomTrick(ctx));
   }
 };
 

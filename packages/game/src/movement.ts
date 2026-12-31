@@ -26,10 +26,13 @@ import {
 } from "./queries.ts";
 import { pick, randomInt } from "./random.ts";
 
+export const randomTrick = (ctx: Context): Trick =>
+  pick<Trick>(ctx, ["shield", "cruise", "roadblock", "swap", "takeover", "festival"]);
+
 export const drawTrick = (ctx: Context, id: PlayerId): void => {
   const player = playerIn(ctx.game, id);
   if (player.tricks.length >= MAX_TRICKS) return;
-  const trick = pick<Trick>(ctx, ["shield", "cruise", "roadblock", "swap", "takeover", "festival"]);
+  const trick = randomTrick(ctx);
   player.tricks.push(trick);
   ctx.events.push({ _tag: "TrickDrawn", player: id, trick });
 };

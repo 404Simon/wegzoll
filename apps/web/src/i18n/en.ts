@@ -403,6 +403,7 @@ export const en = {
   over: {
     title: (name: string) => `${name} wins the road`,
     youWon: "You own the road",
+    playAgain: "Play again together",
     breakdowns: (count: number) => (count === 1 ? "1 breakdown" : `${count} breakdowns`),
   },
   headlines: {

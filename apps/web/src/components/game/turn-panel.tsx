@@ -16,7 +16,7 @@ import {
   tollDue,
 } from "@wegzoll/game";
 import { Link } from "@tanstack/react-router";
-import { Dices, Flag, Trophy } from "lucide-react";
+import { Dices, Flag, RotateCcw, Trophy } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useText } from "~/i18n/index.ts";
 import { formatMoney } from "~/lib/money.ts";
@@ -393,6 +393,12 @@ const OverStep = ({ phase }: { readonly phase: PhaseOf<"Over"> }) => {
           );
         })}
       </ol>
+      {me && (
+        <Button onClick={() => void command({ _tag: "ReturnToLobby" })}>
+          <RotateCcw className="-mt-0.5 size-5" strokeWidth={3} />
+          {text.over.playAgain}
+        </Button>
+      )}
       <Link
         to="/"
         className="py-1 text-center font-bold text-highway underline-offset-4 hover:underline"
@@ -414,7 +420,7 @@ export const TurnPanel = ({ isCompact = false }: { readonly isCompact?: boolean 
   const narration =
     isMyTurn || isCompact || !driver ? <Narration /> : <RivalTurn driver={driver} />;
 
-  if (me?.autopilot) {
+  if (me?.autopilot && phase._tag !== "Over") {
     return (
       <div className="grid gap-3">
         <Heading title={text.game.autopilotOn} />

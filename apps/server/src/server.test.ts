@@ -19,12 +19,14 @@ import {
   HttpServer,
 } from "effect/http";
 import { RpcClient, RpcSerialization } from "effect/rpc";
+import { eq } from "drizzle-orm";
 import { Database } from "./db/database.ts";
+import { matches } from "./db/schema.ts";
 import { ApiLive, ServicesLive } from "./server.ts";
 
 const TestServer = HttpRouter.serve(ApiLive, { disableLogger: true, disableListenLog: true }).pipe(
   Layer.provide(ServicesLive),
-  Layer.provide(Database.layerAt(":memory:")),
+  Layer.provideMerge(Database.layerAt(":memory:")),
   Layer.provideMerge(NodeHttpServer.layerTest),
   Layer.provideMerge(NodeServices.layer),
 );
@@ -85,6 +87,14 @@ const send =
 
 const firstOf = <E>(updates: Stream.Stream<MatchUpdate, E>) =>
   updates.pipe(Stream.take(1), Stream.runHead, Effect.flatMap(Effect.fromOption));
+
+const saveFinishedCopy = Effect.fnUntraced(function* (code: MatchCode, copy: MatchCode) {
+  const db = yield* Database;
+  const [row] = yield* db.select().from(matches).where(eq(matches.code, code));
+  if (!row?.game) return yield* Effect.die("The match has not started");
+  const game = { ...row.game, phase: { _tag: "Over" as const, standings: [] } };
+  yield* db.insert(matches).values({ ...row, code: copy, status: "finished", game });
+});
 
 layer(TestServer)("accounts", (it) => {
   it.effect("registers, recognises and signs out a user", () =>
@@ -229,6 +239,37 @@ layer(TestServer, { excludeTestServices: true })("matches", (it) => {
         ).pipe(Effect.timeout("20 seconds"));
         const { view } = yield* firstOf(host.WatchMatch({ code }));
         assert.strictEqual(view.seats[0]?.vehicle, "cab");
+      }),
+    );
+
+    it.effect("takes the same players back to the lobby for another match", () =>
+      Effect.gen(function* () {
+        const host = yield* connect(yield* register("Winner"));
+        const guest = yield* connect(yield* register("Loser"));
+        const running = yield* host.CreateMatch({ settings: SETTINGS });
+        yield* guest.JoinMatch({ code: running });
+        yield* send(host, running)({ _tag: "AddBot" });
+        yield* send(host, running)({ _tag: "Start" });
+        const refusal = yield* Effect.flip(send(host, running)({ _tag: "ReturnToLobby" }));
+        assert.strictEqual(refusal._tag === "MatchError" ? refusal.code : null, "wrong-phase");
+
+        const code = MatchCode.make("FNSHED22");
+        yield* saveFinishedCopy(running, code);
+        yield* send(guest, code)({ _tag: "ReturnToLobby" });
+        yield* send(host, code)({ _tag: "ReturnToLobby" });
+        const lobby = (yield* firstOf(guest.WatchMatch({ code }))).view;
+        assert.strictEqual(lobby.status, "lobby");
+        assert.isTrue(lobby.isHost);
+        assert.deepStrictEqual(
+          lobby.seats.map(({ name, bot }) => ({ name, bot })),
+          [
+            { name: "Winner", bot: false },
+            { name: "Loser", bot: false },
+            { name: "Greta", bot: true },
+          ],
+        );
+        yield* send(guest, code)({ _tag: "Start" });
+        assert.strictEqual((yield* firstOf(host.WatchMatch({ code }))).view.status, "running");
       }),
     );
 

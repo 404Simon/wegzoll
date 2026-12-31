@@ -34,14 +34,18 @@ interface MatchState {
 
 export type SceneListener = (event: GameEvent, duration: number, game: Game) => void;
 
-const EMPTY: MatchState = {
-  connection: "connecting",
-  view: null,
+const NO_GAME: Pick<MatchState, "game" | "isSettled" | "log" | "current"> = {
   game: null,
   isSettled: true,
-  clockSkew: 0,
   log: [],
   current: null,
+};
+
+const EMPTY: MatchState = {
+  ...NO_GAME,
+  connection: "connecting",
+  view: null,
+  clockSkew: 0,
 };
 
 const LOG_LENGTH = 40;
@@ -83,10 +87,16 @@ const createPlayback = (): Playback =>
 
 export const openMatch = (code: MatchCode): (() => void) => {
   useMatch.setState(EMPTY);
-  const playback = createPlayback();
+  let playback = createPlayback();
   const receive = ({ view, events, serverNow }: MatchUpdate) => {
     useMatch.setState({ view, connection: "live", clockSkew: serverNow - Date.now() });
-    if (view.game) playback.push(view.game, events);
+    if (view.game) {
+      playback.push(view.game, events);
+      return;
+    }
+    playback.stop();
+    playback = createPlayback();
+    useMatch.setState(NO_GAME);
   };
   const stopWatching = watchMatch(code, {
     onUpdate: receive,

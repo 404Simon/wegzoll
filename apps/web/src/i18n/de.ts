@@ -392,6 +392,7 @@ export const de: Dictionary = {
   over: {
     title: (name) => `${name} gehört die Straße`,
     youWon: "Dir gehört die Straße",
+    playAgain: "Noch mal zusammen spielen",
     breakdowns: (count) => (count === 1 ? "1 Panne" : `${count} Pannen`),
   },
   headlines: {

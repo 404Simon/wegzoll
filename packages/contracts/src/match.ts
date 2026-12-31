@@ -68,6 +68,7 @@ export const Command = Schema.Union([
   Schema.TaggedStruct("AddBot", {}),
   Schema.TaggedStruct("RemoveSeat", { seat: PlayerId }),
   Schema.TaggedStruct("Start", {}),
+  Schema.TaggedStruct("ReturnToLobby", {}),
   Schema.TaggedStruct("Pause", {}),
   Schema.TaggedStruct("Resume", {}),
   Schema.TaggedStruct("SetAutopilot", { seat: PlayerId, on: Schema.Boolean }),

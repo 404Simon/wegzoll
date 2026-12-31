@@ -183,6 +183,12 @@ const runGame = (match: Match, seat: Seat, command: Command, { user, now }: Acto
   }
 };
 
+const returnToLobby = (match: Match, { user }: Actor): Outcome => {
+  if (!match.game) return changed(match);
+  if (statusOf(match) !== "finished") return Result.fail("wrong-phase");
+  return changed({ ...match, hostId: user.id, game: null });
+};
+
 export const run = (match: Match, command: Command, actor: Actor): Outcome => {
   const seat = seatOf(match, actor.user.id);
   if (!seat) return Result.fail("not-in-match");
@@ -192,6 +198,8 @@ export const run = (match: Match, command: Command, actor: Actor): Outcome => {
     case "Resume":
     case "SetAutopilot":
       return runGame(match, seat, command, actor);
+    case "ReturnToLobby":
+      return returnToLobby(match, actor);
     default:
       return runLobby(match, seat, command, actor);
   }

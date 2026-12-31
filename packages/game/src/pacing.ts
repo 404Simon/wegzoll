@@ -6,7 +6,7 @@ const PAYMENT_DURATIONS: Partial<Record<PayReason, number>> = {
   headline: 400,
 };
 
-const LONG_CARD = /^postcard-(leak|note)-/;
+const LONG_CARD = /^postcard-(leak|note|torrent)-/;
 const BOT_THINKING_MS = 900;
 const BOT_READING_MS = { short: 2500, long: 5500 } as const;
 

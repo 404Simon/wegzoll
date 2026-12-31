@@ -41,6 +41,7 @@ export const CARDS: Record<CardId, CardEffect> = {
   "postcard-photo": { kind: "cash", amount: 10 },
   "postcard-inheritance": { kind: "cash", amount: 100 },
   "postcard-facades": { kind: "repairs", house: 40, hotel: 115 },
+  "postcard-paperfish": { kind: "repairs", house: 30, hotel: 90 },
   "postcard-insurance": { kind: "cash", amount: 100 },
   "postcard-flea-market": { kind: "cash", amount: 20 },
   "postcard-school": { kind: "cash", amount: -50 },
@@ -55,6 +56,10 @@ export const CARDS: Record<CardId, CardEffect> = {
   "postcard-note-steppi": { kind: "cash", amount: 80 },
   "postcard-note-cardano": { kind: "cash", amount: -120 },
   "postcard-note-plastic": { kind: "cash", amount: -100 },
+  "postcard-torrent-game": { kind: "cash", amount: -80 },
+  "postcard-torrent-movie": { kind: "cash", amount: -40 },
+  "postcard-torrent-series": { kind: "cash", amount: -100 },
+  "postcard-torrent-music": { kind: "cash", amount: -70 },
 };
 
 export const cardsOf = (deck: Deck): Array<CardId> =>

@@ -491,6 +491,8 @@ export const de: Dictionary = {
     "postcard-photo": "Zweiter Platz beim Urlaubsfoto-Wettbewerb. Du bekommst 10.",
     "postcard-inheritance": "Großonkel Otto hat dir seine Briefmarken vermacht. Du bekommst 100.",
     "postcard-facades": "Der Denkmalschutz kommt vorbei. Zahl 40 pro Haus und 115 pro Hotel.",
+    "postcard-paperfish":
+      "Papierfischchen! Der Kammerjäger muss in alle deine Häuser. Zahl 30 pro Haus und 90 pro Hotel.",
     "postcard-insurance": "Die Reiseversicherung zahlt doch noch. Du bekommst 100.",
     "postcard-flea-market": "Flohmarktfund weiterverkauft. Du bekommst 20.",
     "postcard-school": "Klassenfahrt. Zahl 50.",
@@ -515,6 +517,14 @@ export const de: Dictionary = {
       "Deine Kryptobörse: Du hast Cardano gehebelt getradet. Der Hebel hat funktioniert, nur in die andere Richtung. Zahl 120 nach.",
     "postcard-note-plastic":
       'Das Umweltamt: Wir haben dein YouTube-Video gesehen. "Des isch plaschtig, des brennt" ist ein Geständnis, kein Grilltipp. Zahl 100.',
+    "postcard-torrent-game":
+      'Dein Internetanbieter: Du hast "GTA VI" getorrentet. Fünf Sterne, aber diesmal im Führungszeugnis. Zahl 80.',
+    "postcard-torrent-movie":
+      'Ein Filmstudio: Du hast "The Fast and the Furious" getorrentet. Du würdest also doch ein Auto runterladen. Zahl 40.',
+    "postcard-torrent-series":
+      'Eine Kanzlei: Du hast "Stranger Things" getorrentet, alle fünf Staffeln. Unsere Abmahnung kommt auch aus der Schattenwelt. 20 pro Staffel. Zahl 100.',
+    "postcard-torrent-music":
+      'Ein Plattenlabel: Du hast "Russisch Roulette" von Haftbefehl getorrentet. Diesmal gilt der Haftbefehl dir. Zahl 70.',
   },
   tiles: {
     start: { name: "Start", text: "Jedes Mal beim Überfahren gibt es 200." },

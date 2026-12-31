@@ -490,6 +490,8 @@ export const en = {
     "postcard-photo": "Second prize in the holiday photo contest. Collect 10.",
     "postcard-inheritance": "Great-uncle Otto left you his stamp collection. Collect 100.",
     "postcard-facades": "The heritage office visits. Pay 40 per house and 115 per hotel.",
+    "postcard-paperfish":
+      "Paperfish! Pest control has to visit all your houses. Pay 30 per house and 90 per hotel.",
     "postcard-insurance": "Your travel insurance pays after all. Collect 100.",
     "postcard-flea-market": "Flea market find sold on. Collect 20.",
     "postcard-school": "Class trip. Pay 50.",
@@ -514,6 +516,14 @@ export const en = {
       "Your crypto exchange: You traded Cardano with leverage. The leverage worked, just in the other direction. Pay another 120.",
     "postcard-note-plastic":
       'The environmental office: We saw your YouTube video. "Des isch plaschtig, des brennt" (it\'s plastic, it burns) is a confession, not a barbecue tip. Pay 100.',
+    "postcard-torrent-game":
+      'Your internet provider: You torrented "GTA VI". Five stars, but this time in your criminal record. Pay 80.',
+    "postcard-torrent-movie":
+      'A film studio: You torrented "The Fast and the Furious". So you would download a car after all. Pay 40.',
+    "postcard-torrent-series":
+      'A law firm: You torrented "Stranger Things", all five seasons. Our letter comes from the Upside Down too. 20 per season. Pay 100.',
+    "postcard-torrent-music":
+      'A record label: You torrented "Russisch Roulette" by Haftbefehl. This time the warrant is for you. Pay 70.',
   },
   tiles: {
     start: { name: "Start", text: "Collect 200 every time you pass." },

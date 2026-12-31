@@ -1,14 +1,19 @@
 import type { CardId, Deck, Game, GameEvent, Player } from "@wegzoll/contracts";
 import { cardBalance, CARDS, findPlayer } from "@wegzoll/game";
 import {
+  Bug,
   Cigarette,
+  Clapperboard,
+  Disc3,
   FlameKindling,
+  Gamepad2,
   type LucideIcon,
   Presentation,
   Printer,
   Radio,
   ServerCrash,
   TrendingDown,
+  Tv,
 } from "lucide-react";
 import { type Dictionary, useText } from "~/i18n/index.ts";
 import { formatMoney } from "~/lib/money.ts";
@@ -93,6 +98,11 @@ const ARTWORKS: Partial<Record<CardId, Artwork>> = {
   "postcard-note-steppi": { icon: Printer, tone: "bg-go" },
   "postcard-note-cardano": { icon: TrendingDown, tone: "bg-halt" },
   "postcard-note-plastic": { icon: FlameKindling, tone: "bg-town-deep" },
+  "postcard-paperfish": { icon: Bug, tone: "bg-town-deep" },
+  "postcard-torrent-game": { icon: Gamepad2, tone: "bg-highway" },
+  "postcard-torrent-movie": { icon: Clapperboard, tone: "bg-asphalt" },
+  "postcard-torrent-series": { icon: Tv, tone: "bg-halt" },
+  "postcard-torrent-music": { icon: Disc3, tone: "bg-go" },
 };
 
 const Picture = ({ card, className }: { readonly card: CardId; readonly className: string }) => {

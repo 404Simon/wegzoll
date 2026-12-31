@@ -1,5 +1,5 @@
 import { type SeatView, Vehicle } from "@wegzoll/contracts";
-import { Bot, Check, Copy, Share2, Smartphone, X } from "lucide-react";
+import { Bot, Check, Copy, Share2, Smartphone, Trophy, X } from "lucide-react";
 import { useState } from "react";
 import { useText } from "~/i18n/index.ts";
 import { reachableOrigin } from "~/lib/links.ts";
@@ -80,6 +80,13 @@ const Seats = () => {
               detail={seatDetail(text, seat, me)}
               isFaded={!seat.online && seat.id !== me}
             >
+              {seat.wins > 0 && (
+                <span className="flex items-center gap-1 font-extrabold">
+                  <Trophy className="-mt-0.5 size-4" strokeWidth={2.5} />
+                  <span className="sr-only">{text.lobby.wins}</span>
+                  {seat.wins}
+                </span>
+              )}
               {(seat.id === me || seat.host) && (
                 <span className="rounded-md bg-highway-soft px-2 pt-1 pb-0.5 text-xs font-bold text-highway">
                   {seat.id === me ? text.lobby.you : text.lobby.host}

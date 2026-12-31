@@ -65,6 +65,7 @@ export const de: Dictionary = {
     copied: "Link kopiert",
     share: "Teilen",
     players: (count) => `${count} von 8 am Steuer`,
+    wins: "Siege",
     addBot: "Bot hinzufügen",
     remove: (name) => `${name} entfernen`,
     start: "Motoren starten",

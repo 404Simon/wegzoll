@@ -81,7 +81,7 @@ const freeVehicle = (match: Match): Vehicle | undefined =>
 const takeSeat = (match: Match, id: string, name: string, userId: UserId | null): Outcome => {
   const vehicle = freeVehicle(match);
   if (!vehicle) return Result.fail("match-full");
-  const seat: Seat = { id: id as PlayerId, name, vehicle, userId };
+  const seat: Seat = { id: id as PlayerId, name, vehicle, userId, wins: 0 };
   return changed({ ...match, seats: [...match.seats, seat] });
 };
 
@@ -185,8 +185,12 @@ const runGame = (match: Match, seat: Seat, command: Command, { user, now }: Acto
 
 const returnToLobby = (match: Match, { user }: Actor): Outcome => {
   if (!match.game) return changed(match);
-  if (statusOf(match) !== "finished") return Result.fail("wrong-phase");
-  return changed({ ...match, hostId: user.id, game: null });
+  if (match.game.phase._tag !== "Over") return Result.fail("wrong-phase");
+  const winner = match.game.phase.standings[0]?.player;
+  const seats = match.seats.map((seat) =>
+    seat.id === winner ? { ...seat, wins: seat.wins + 1 } : seat,
+  );
+  return changed({ ...match, seats, hostId: user.id, game: null });
 };
 
 export const run = (match: Match, command: Command, actor: Actor): Outcome => {
@@ -206,10 +210,11 @@ export const run = (match: Match, command: Command, actor: Actor): Outcome => {
 };
 
 const seatViews = (match: Match, online: ReadonlySet<PlayerId>): ReadonlyArray<SeatView> =>
-  match.seats.map(({ id, name, vehicle, userId }) => ({
+  match.seats.map(({ id, name, vehicle, userId, wins }) => ({
     id,
     name,
     vehicle,
+    wins,
     bot: userId === null,
     host: userId === match.hostId,
     online: userId === null || online.has(id),

@@ -92,7 +92,8 @@ const saveFinishedCopy = Effect.fnUntraced(function* (code: MatchCode, copy: Mat
   const db = yield* Database;
   const [row] = yield* db.select().from(matches).where(eq(matches.code, code));
   if (!row?.game) return yield* Effect.die("The match has not started");
-  const game = { ...row.game, phase: { _tag: "Over" as const, standings: [] } };
+  const standings = row.seats.map(({ id }) => ({ player: id, worth: 0 }));
+  const game = { ...row.game, phase: { _tag: "Over" as const, standings } };
   yield* db.insert(matches).values({ ...row, code: copy, status: "finished", game });
 });
 
@@ -261,11 +262,11 @@ layer(TestServer, { excludeTestServices: true })("matches", (it) => {
         assert.strictEqual(lobby.status, "lobby");
         assert.isTrue(lobby.isHost);
         assert.deepStrictEqual(
-          lobby.seats.map(({ name, bot }) => ({ name, bot })),
+          lobby.seats.map(({ name, bot, wins }) => ({ name, bot, wins })),
           [
-            { name: "Winner", bot: false },
-            { name: "Loser", bot: false },
-            { name: "Greta", bot: true },
+            { name: "Winner", bot: false, wins: 1 },
+            { name: "Loser", bot: false, wins: 0 },
+            { name: "Greta", bot: true, wins: 0 },
           ],
         );
         yield* send(guest, code)({ _tag: "Start" });

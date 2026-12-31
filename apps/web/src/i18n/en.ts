@@ -175,6 +175,7 @@ export const en = {
     copied: "Link copied",
     share: "Share",
     players: (count: number) => `${count} of 8 drivers`,
+    wins: "Wins",
     addBot: "Add bot",
     remove: (name: string) => `Remove ${name}`,
     start: "Start the engines",

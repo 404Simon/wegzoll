@@ -1,3 +1,4 @@
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { Action, Game, GameEvent, PlayerId, RuleError, Settings, Vehicle } from "./game.ts";
 
@@ -17,6 +18,7 @@ export const Seat = Schema.Struct({
   name: Schema.String,
   vehicle: Vehicle,
   userId: Schema.NullOr(UserId),
+  wins: Schema.Int.pipe(Schema.withDecodingDefaultKey(Effect.succeed(0))),
 });
 export type Seat = typeof Seat.Type;
 
@@ -27,6 +29,7 @@ export const SeatView = Schema.Struct({
   bot: Schema.Boolean,
   host: Schema.Boolean,
   online: Schema.Boolean,
+  wins: Schema.Int,
 });
 export type SeatView = typeof SeatView.Type;
 

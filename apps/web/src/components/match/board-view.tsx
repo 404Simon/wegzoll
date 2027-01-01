@@ -5,6 +5,7 @@ import { usePreferences } from "~/lib/preferences.ts";
 import { useGame, useMe } from "~/match/store.ts";
 import type { Insets } from "~/scene/camera-rig.ts";
 import { BoardScene } from "../game/board-scene.tsx";
+import { Minimap } from "../game/minimap.tsx";
 import { PlaceGrid } from "../game/places.tsx";
 import { TradeOffer, TradePanel } from "../game/trade.tsx";
 import { TrickHand } from "../game/tricks.tsx";
@@ -71,10 +72,15 @@ export const BoardView = () => {
         <RoundSign />
         <MatchTools isCompact={false} />
       </header>
-      <aside className="absolute top-18 left-2 max-h-[calc(100%-5rem)] w-78 overflow-y-auto p-2">
-        <PlayerList />
-        <div className="mt-3 rounded-2xl bg-paper/92 p-3 shadow-card has-[ul:empty]:hidden">
-          <News limit={7} />
+      <aside className="pointer-events-none absolute top-18 bottom-2 left-2 flex w-78 flex-col justify-between gap-1 *:pointer-events-auto">
+        <div className="min-h-0 overflow-y-auto p-2">
+          <PlayerList />
+          <div className="mt-3 rounded-2xl bg-paper/92 p-3 shadow-card has-[ul:empty]:hidden">
+            <News limit={7} />
+          </div>
+        </div>
+        <div className="shrink-0 p-2">
+          <Minimap />
         </div>
       </aside>
       {isPlaying ? <PrivateDock /> : <PublicTurn />}
